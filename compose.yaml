@@ -28,12 +28,13 @@ services:
     depends_on:
       redpanda:
         condition: service_healthy
-    entrypoint: ["/bin/bash", "/create-topics.sh"]
+    entrypoint: ["/bin/bash", "/setup-broker.sh"]
     environment:
       BROKERS: redpanda:9092
+      ADMIN: redpanda:9644
       PARTITIONS: ${PARTITIONS:-12}
     volumes:
-      - ./k8s/base/create-topics.sh:/create-topics.sh:ro
+      - ./k8s/base/setup-broker.sh:/setup-broker.sh:ro
     restart: "no"
 
   redis:

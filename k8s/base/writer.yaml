@@ -11,6 +11,8 @@ spec:
     metadata:
       labels:
         app: writer
+      annotations:
+        prometheus.io/path: /metrics
     spec:
       enableServiceLinks: false
       # On SIGTERM the writer finishes its batch, commits and leaves the consumer group.

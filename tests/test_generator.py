@@ -3,7 +3,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from events import encode
+from events import InvalidEvent, decode, encode
+from generator.bad import KINDS, break_event
 from generator.check import RunCheck
 from generator.prepare import prepare
 from generator.replay import pace, replay_events
@@ -92,3 +93,15 @@ def test_check_finds_problems(prepared):
         check.add(1, b"other", encode(e | {"sent_at_us": 1}), 0)
     assert check.problems(1000)["cards on more than one partition"] > 0
     assert check.problems(1000)["wrong message key"] == 500
+
+
+def test_every_kind_of_bad_event_is_rejected(prepared):
+    event = next(replay_events(prepared, "r")) | {"sent_at_us": 1}
+    before = encode(event)
+    reasons = set()
+    for i in range(KINDS):
+        with pytest.raises(InvalidEvent) as error:
+            decode(break_event(event, i))
+        reasons.add(str(error.value))
+    assert len(reasons) == KINDS
+    assert encode(event) == before

@@ -28,11 +28,13 @@ kube create configmap model --dry-run=client -o yaml \
 
 updating=$(kube get deployment scorer -o name 2>/dev/null || true)
 kube apply -k k8s/base
+kube apply -k observability
 if [[ -n $updating ]]; then
   # The image tag and model name never change, so Kubernetes cannot tell that they are new.
   kube rollout restart deployment/scorer deployment/writer
 fi
 
-for name in statefulset/redpanda statefulset/redis statefulset/postgres deployment/scorer deployment/writer; do
+for name in statefulset/redpanda statefulset/redis statefulset/postgres deployment/scorer deployment/writer \
+  deployment/prometheus deployment/grafana; do
   kube rollout status "$name" --timeout=300s
 done

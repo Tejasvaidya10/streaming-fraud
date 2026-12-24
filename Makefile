@@ -1,5 +1,7 @@
 RATE ?= 100
 COUNT ?= 3000
+BAD ?= 0
+TIMEOUT ?= 60
 RAW ?= data/raw/train_transaction.csv
 INPUT ?= data/transactions.parquet
 MODEL_DIR ?= models/ieee-cis
@@ -8,7 +10,7 @@ RUN_ID := $(RUN_ID)
 SENTRYNET ?= ../SentryNet
 
 .PHONY: up down test data sample generate check-run train compare scorer writer check-scores clear-history \
-	demo deploy load status undeploy
+	demo deploy load status dashboard undeploy
 
 up:            ## start the broker, Redis and Postgres, and create the topics
 	docker compose up -d --wait redpanda redis postgres
@@ -66,11 +68,14 @@ demo:          ## from nothing to scores in Postgres, on a local cluster
 deploy:        ## create or update the cluster
 	MODEL=$(MODEL) ./scripts/deploy.sh
 
-load:          ## send COUNT events at RATE per second inside the cluster, and check the rows
-	INPUT=$(FILE) RATE=$(RATE) COUNT=$(COUNT) RUN_ID=$(shell echo $(RUN_ID) | tr A-Z a-z) ./scripts/load.sh
+load:          ## send COUNT events at RATE per second inside the cluster, and check the rows. BAD adds broken ones
+	INPUT=$(FILE) RATE=$(RATE) COUNT=$(COUNT) BAD=$(BAD) RUN_ID=$(shell echo $(RUN_ID) | tr A-Z a-z) TIMEOUT=$(TIMEOUT) ./scripts/load.sh
 
 status:
 	kubectl --context kind-streaming-fraud -n fraud get pods,jobs
+
+dashboard:     ## Grafana on http://localhost:13000 and Prometheus on http://localhost:19090, until Ctrl-C
+	./scripts/dashboard.sh
 
 undeploy:      ## delete the cluster and everything in it
 	kind delete cluster --name streaming-fraud

@@ -8,6 +8,8 @@ spec:
   ports:
     - name: kafka
       port: 9092
+    - name: admin
+      port: 9644
 ---
 # One broker, so no replication.
 apiVersion: apps/v1
@@ -24,6 +26,8 @@ spec:
     metadata:
       labels:
         app: redpanda
+      annotations:
+        prometheus.io/path: /public_metrics
     spec:
       enableServiceLinks: false
       securityContext:
@@ -44,11 +48,10 @@ spec:
             - --node-id=0
             - --kafka-addr=0.0.0.0:9092
             - --advertise-kafka-addr=redpanda:9092
-            # A typo in a topic name must fail, not make a new topic.
-            - --set
-            - redpanda.auto_create_topics_enabled=false
           ports:
             - containerPort: 9092
+            - name: metrics
+              containerPort: 9644
           readinessProbe:
             httpGet:
               path: /v1/status/ready
@@ -76,7 +79,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: create-topics
+  name: setup-broker
 spec:
   backoffLimit: 20
   template:
@@ -84,12 +87,14 @@ spec:
       restartPolicy: OnFailure
       enableServiceLinks: false
       containers:
-        - name: create-topics
+        - name: setup-broker
           image: redpandadata/redpanda:v26.2.2
-          command: [/bin/bash, /scripts/create-topics.sh]
+          command: [/bin/bash, /scripts/setup-broker.sh]
           env:
             - name: BROKERS
               value: redpanda:9092
+            - name: ADMIN
+              value: redpanda:9644
             - name: PARTITIONS
               value: "12"
           resources:
@@ -105,4 +110,4 @@ spec:
       volumes:
         - name: scripts
           configMap:
-            name: create-topics
+            name: setup-broker

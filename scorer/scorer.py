@@ -9,6 +9,7 @@ from confluent_kafka import KafkaException, Message, Producer
 
 from events import InvalidEvent, decode
 from features import FEATURES, live_features
+from scorer import metrics
 from scorer.model import Model
 
 
@@ -49,17 +50,35 @@ class Scorer:
             except InvalidEvent as reason:
                 bad.append((message, str(reason)))
         # Redis comes first: if it is away, nothing has been published and the batch can be repeated.
-        rows = live_features(events, self._history) if events else []
+        rows = []
+        if events:
+            with metrics.FEATURE_SECONDS.time():
+                rows = live_features(events, self._history)
         for message, reason in bad:
             self._dead_letter(message, reason)
+        flagged = 0
         if events:
-            for event, row, score in zip(events, rows, self._model.score(rows)):
+            with metrics.MODEL_SECONDS.time():
+                scores = self._model.score(rows)
+            flagged = sum(score >= self._model.threshold for score in scores)
+            for event, row, score in zip(events, rows, scores):
                 body = json.dumps(score_message(event, row, score, self._model), separators=(",", ":"))
                 self._produce(self._scores_topic, event["card_key"], body)
         while self._producer.flush(1):  # the client gives up on a message after 5 minutes
             self._beat()
         if self._errors:
             raise KafkaException(self._errors[0])
+        self._count(events, flagged, len(bad))
+
+    def _count(self, events: list[dict], flagged: int, bad: int) -> None:
+        """After the broker has confirmed the batch, so the numbers never run ahead of what was published."""
+        now = time.time_ns() // 1000
+        for event in events:
+            metrics.END_TO_END_SECONDS.observe((now - event["sent_at_us"]) / 1e6)
+        metrics.BATCH_SIZE.observe(len(events) + bad)
+        metrics.SCORED.inc(len(events))
+        metrics.FLAGGED.inc(flagged)
+        metrics.DEAD_LETTERS.inc(bad)
 
     def _dead_letter(self, message: Message, reason: str) -> None:
         """The original bytes, unchanged, with the reason and where it came from in the headers."""

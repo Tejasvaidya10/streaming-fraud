@@ -1,8 +1,9 @@
-"""Health checks for Kubernetes.
+"""Health checks for Kubernetes, and metrics for Prometheus.
 
 /live   the loop has moved recently. It looks at nothing else: if it checked
         Redis or the broker, one outage would restart every pod.
 /ready  the service gets messages and everything it needs answers.
+/metrics  everything registered with prometheus_client.
 """
 
 import logging
@@ -11,7 +12,12 @@ from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 
+from prometheus_client import CONTENT_TYPE_LATEST, Gauge, generate_latest
+
 log = logging.getLogger(__name__)
+
+# Not a label on the scraped target: a label that changes would break every rate() at each change.
+READY = Gauge("fraud_service_ready", "1 if the last readiness check passed")
 
 # Longer than any single broker or database call can block.
 STUCK_SECONDS = 120
@@ -43,6 +49,7 @@ class Health:
                 check()
             except Exception as error:  # noqa: BLE001 - any failure means not ready
                 failed.append(f"{name}: {error}")
+        READY.set(not failed)
         return not failed, "; ".join(failed) or "ready"
 
     def serve(self, port: int) -> ThreadingHTTPServer:
@@ -50,6 +57,12 @@ class Health:
 
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self) -> None:
+                if self.path == "/metrics":
+                    self.send_response(200)
+                    self.send_header("Content-Type", CONTENT_TYPE_LATEST)
+                    self.end_headers()
+                    self.wfile.write(generate_latest())
+                    return
                 if self.path not in answers:
                     self.send_error(404)
                     return

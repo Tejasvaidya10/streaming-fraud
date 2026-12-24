@@ -10,9 +10,9 @@ resources:
   - scorer.yaml
   - writer.yaml
 configMapGenerator:
-  - name: create-topics
+  - name: setup-broker
     files:
-      - create-topics.sh
+      - setup-broker.sh
 generatorOptions:
   disableNameSuffixHash: true
 # Not here: the "postgres" Secret and the "model" ConfigMap. scripts/deploy.sh makes them.

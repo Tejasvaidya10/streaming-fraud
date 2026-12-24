@@ -11,6 +11,8 @@ spec:
     metadata:
       labels:
         app: scorer
+      annotations:
+        prometheus.io/path: /metrics
     spec:
       enableServiceLinks: false
       # On SIGTERM the scorer finishes its batch, commits and leaves the consumer group.

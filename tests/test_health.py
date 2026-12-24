@@ -64,3 +64,8 @@ def test_waiting_for_an_outage_keeps_beating():
 
     retry(action, (ConnectionError,), "thing", threading.Event(), lambda: beats.append(1))
     assert len(beats) == 3
+
+
+def test_metrics_are_served(setup):
+    status, body = get(setup[1], "/metrics")
+    assert status == 200 and "fraud_service_ready" in body

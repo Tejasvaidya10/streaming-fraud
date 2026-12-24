@@ -9,6 +9,7 @@ from confluent_kafka import Message
 from psycopg.types.json import Jsonb
 
 from service.loop import retry
+from writer.metrics import ROWS_WRITTEN
 
 TABLE = """
 CREATE TABLE IF NOT EXISTS scores (
@@ -55,6 +56,7 @@ class ScoreStore:
         for row in rows:
             row["features"] = Jsonb(row["features"])
         retry(lambda: self._write(rows), (psycopg.OperationalError,), "Postgres", self._stop, self._beat)
+        ROWS_WRITTEN.inc(len(rows))
 
     def _write(self, rows: list[dict]) -> None:
         if self._connection is None or self._connection.closed:

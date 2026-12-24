@@ -16,6 +16,7 @@ from events import encode
 from features import RedisHistory
 from generator.prepare import prepare
 from generator.replay import replay_events
+from scorer.metrics import DEAD_LETTERS, SCORED
 from scorer.model import Model
 from scorer.scorer import Scorer
 from service.loop import make_consumer, retry, run
@@ -95,9 +96,11 @@ def test_twice_through_gives_the_same_scores_and_no_extra_rows(prepared, topics,
             producer.produce(transactions, key=event["card_key"], value=None)
     producer.flush()
 
+    scored, bad = SCORED._value.get(), DEAD_LETTERS._value.get()
     scorer = Scorer(Model(prepared / "model"), history, producer, scores, dead_letters)
     for _ in range(2):  # a new group each time, so everything is read again
         consume(transactions, scorer.handle, 402)
+    assert (SCORED._value.get() - scored, DEAD_LETTERS._value.get() - bad) == (800, 4)
 
     results = [json.loads(m.value()) for m in consume(scores, lambda _: None, 800)]
     by_id = {}

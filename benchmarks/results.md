@@ -19,6 +19,20 @@ What to know when reading this:
 
 Reproduce with `make data`, `make train` and `make compare`. The last one needs the SentryNet folder with its feature table (`data/features.parquet`) already built.
 
+## Latency baseline
+
+One scorer pod with a limit of 1 CPU, real transactions, 12 seconds per run. Latency runs from sending an event to the scorer finishing its score, just before publishing.
+
+| Rate per second | p50 | p95 | p99 |
+|---|---|---|---|
+| 500 | 4.0 ms | 7.0 ms | 7.4 ms |
+| 500, repeated | 4.3 ms | 7.1 ms | 7.4 ms |
+| 1,000 | 3.8 ms | 6.6 ms | 6.9 ms |
+| 2,000 | 3.7 ms | 6.1 ms | 6.7 ms |
+| 3,000 | 3.9 ms | 6.3 ms | 7.0 ms |
+
+Measured on an Apple M4 with 10 cores and 16 GB of memory, with 7.75 GB given to Docker. Everything ran on that one machine: the generator, the broker, Redis, Postgres and the scorer. These are short baseline runs, not the load tests.
+
 ## Load and failure tests
 
 Not run yet.

@@ -1,0 +1,29 @@
+groups:
+  - name: fraud-pipeline
+    rules:
+      - record: fraud:end_to_end_seconds:p95
+        expr: histogram_quantile(0.95, sum by (le) (rate(fraud_end_to_end_seconds_bucket[1m])))
+
+      # About 4 seconds of traffic at the target rate of 500 per second.
+      - alert: HighConsumerLag
+        expr: sum by (redpanda_group) (redpanda_kafka_consumer_group_lag_sum{redpanda_group=~"scorer|writer"}) > 2000
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.redpanda_group }} is {{ $value | humanize }} messages behind"
+
+      - alert: LatencyAboveTarget
+        expr: fraud:end_to_end_seconds:p95 > 0.05
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "95% of events take up to {{ $value | humanizeDuration }} from sending to score"
+
+      - alert: DeadLetters
+        expr: sum(increase(fraud_dead_letters_total[5m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Bad events are arriving. Reasons are in the headers on transactions.dlq"
