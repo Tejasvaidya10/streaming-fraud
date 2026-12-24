@@ -1,0 +1,40 @@
+# Local broker for development. Kubernetes manifests arrive in Step 4.
+name: streaming-fraud
+
+services:
+  redpanda:
+    image: redpandadata/redpanda:v26.2.2
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=1G
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://127.0.0.1:19092
+    ports:
+      - "127.0.0.1:19092:19092"
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health --exit-when-healthy -X admin.hosts=localhost:9644"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    mem_limit: 1536m
+
+  topics:
+    image: redpandadata/redpanda:v26.2.2
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "/create-topics.sh"]
+    environment:
+      BROKERS: redpanda:9092
+      PARTITIONS: ${PARTITIONS:-12}
+    volumes:
+      - ./scripts/create-topics.sh:/create-topics.sh:ro
+    restart: "no"
+
+volumes:
+  redpanda-data:
