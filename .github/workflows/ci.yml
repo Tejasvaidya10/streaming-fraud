@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: make test  # includes the training and scoring parity tests, on a real Redis
+
+  manifests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Shell scripts
+        run: shellcheck -S warning scripts/*.sh k8s/base/*.sh
+      - name: Kubernetes files
+        run: |
+          for folder in k8s/base observability; do
+            kubectl kustomize "$folder" | docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary \
+              -schema-location default \
+              -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+          done
+      - name: Alert rules
+        run: docker run --rm -v "$PWD/observability:/o:ro" --entrypoint promtool prom/prometheus:v3.17.0 check rules /o/alerts.yml
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t streaming-fraud:ci .
+      - name: Every service starts
+        run: docker run --rm streaming-fraud:ci python -c "import drift.__main__, generator.__main__, scorer.__main__, writer.__main__"
+
+  # The whole pipeline on a cluster, with the made-up sample: every event must end up as exactly one row.
+  cluster:
+    if: github.event_name == 'push'
+    needs: [tests, manifests, image]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: make demo
+      - name: What went wrong
+        if: failure()
+        run: |
+          kubectl get pods -A
+          for app in redpanda scorer writer drift setup-broker; do
+            echo "== $app"
+            kubectl -n fraud logs -l "app=$app" --tail=40 --prefix || true
+          done
+          kubectl -n fraud logs job/setup-broker --tail=40 || true
+          kubectl -n fraud get events --sort-by=.lastTimestamp | tail -30

@@ -9,7 +9,7 @@ kube() { kubectl --context "kind-$CLUSTER" -n fraud "$@"; }
 
 [[ -f models/$MODEL/drift.json ]] || { echo "models/$MODEL is missing: run make sample or make train" >&2; exit 1; }
 
-if ! kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; then
+if ! grep -qx "$CLUSTER" <<<"$(kind get clusters 2>/dev/null)"; then
   mkdir -p data
   kind create cluster --config k8s/kind.yaml --wait 120s
 fi
