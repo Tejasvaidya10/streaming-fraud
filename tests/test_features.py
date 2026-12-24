@@ -5,7 +5,6 @@ Needs Redis: `make test` starts it.
 
 import math
 import os
-import uuid
 from pathlib import Path
 
 import numpy as np
@@ -18,7 +17,7 @@ from generator.prepare import prepare
 from generator.replay import replay_events
 
 SAMPLE = Path(__file__).parents[1] / "sample" / "transactions.csv"
-REDIS_URL = os.environ.get("REDIS_URL", "redis://127.0.0.1:16379/0")
+REDIS_URL = os.environ.get("REDIS_URL", "redis://127.0.0.1:16379/1")
 DAY = 86400
 
 
@@ -32,21 +31,23 @@ def events(tmp_path_factory):
 
 @pytest.fixture
 def redis_history():
+    """Database 1, so the tests never touch the scorer's data in database 0."""
     client = redis.Redis.from_url(REDIS_URL)
-    client.ping()
-    namespace = f"test-{uuid.uuid4()}"
-    yield RedisHistory(client, namespace)
-    if keys := list(client.scan_iter(f"history:{namespace}:*", count=1000)):
-        client.delete(*keys)
+    client.flushdb()
+    yield RedisHistory(client)
+    client.flushdb()
 
 
 def training_features(events):
     history = MemoryHistory()
-    return np.array([live_features(e, history) for e in events])
+    return np.array(live_features(events, history))
 
 
 def test_training_and_scorer_features_are_identical(events, redis_history):
-    live = np.array([live_features(decode(encode(e)), redis_history) for e in events])
+    messages = [encode(e) for e in events]
+    live = []
+    for start in range(0, len(messages), 70):  # the scorer works in batches
+        live += live_features([decode(m) for m in messages[start:start + 70]], redis_history)
     np.testing.assert_array_equal(live, training_features(events))
 
 
@@ -69,8 +70,8 @@ def test_rolling_features_match_a_separate_calculation(events):
 
 
 def test_redelivered_batches_get_the_same_features(events, redis_history):
-    first = np.array([live_features(e, redis_history) for e in events[:1200]])
-    again = np.array([live_features(e, redis_history) for e in events[900:1200]])
+    first = np.array(live_features(events[:1200], redis_history))
+    again = np.array(live_features(events[900:1200], redis_history))
     np.testing.assert_array_equal(again, first[900:])
 
 
@@ -79,27 +80,36 @@ def history(request):
     return MemoryHistory() if request.param == "memory" else request.getfixturevalue("redis_history")
 
 
+def record(history, card, transaction_id, event_time, amount, run_id="r"):
+    [earlier] = history.record([{
+        "run_id": run_id, "card_key": card, "transaction_id": transaction_id, "event_time": event_time,
+        "raw": {"TransactionAmt": amount},
+    }])
+    return earlier
+
+
 def test_window_edges_and_ties(history):
     now = 100 * DAY
-    history.record("card", "at-the-edge", now - 7 * DAY, 1.5)
-    history.record("card", "too-old", now - 7 * DAY - 1, 100.0)
-    history.record("card", "later", now + 1, 100.0)
-    assert history.record("card", "a", now, 10.0) == [(now - 7 * DAY, 1.5)]
-    assert history.record("card", "b", now, 20.0) == [(now - 7 * DAY, 1.5)]  # same second as "a"
-    assert history.record("other card", "c", now, 5.0) == []
+    record(history, "card", "at-the-edge", now - 7 * DAY, 1.5)
+    record(history, "card", "too-old", now - 7 * DAY - 1, 100.0)
+    record(history, "card", "later", now + 1, 100.0)
+    assert record(history, "card", "a", now, 10.0) == [(now - 7 * DAY, 1.5)]
+    assert record(history, "card", "b", now, 20.0) == [(now - 7 * DAY, 1.5)]  # same second as "a"
+    assert record(history, "other card", "c", now, 5.0) == []
+    assert record(history, "card", "d", now, 5.0, run_id="other run") == []
 
 
 def test_equal_amounts_in_one_second_both_count(history):
-    history.record("card", "a", 100, 9.99)
-    history.record("card", "b", 100, 9.99)
-    assert history.record("card", "c", 101, 1.0) == [(100, 9.99), (100, 9.99)]
+    record(history, "card", "a", 100, 9.99)
+    record(history, "card", "b", 100, 9.99)
+    assert record(history, "card", "c", 101, 1.0) == [(100, 9.99), (100, 9.99)]
 
 
 def test_a_late_retry_still_finds_its_window(history):
-    history.record("card", "a", 0, 1.0)
-    before = history.record("card", "b", 7 * DAY, 2.0)
-    history.record("card", "c", KEEP_SECONDS, 3.0)
-    assert history.record("card", "b", 7 * DAY, 2.0) == before == [(0, 1.0)]
+    record(history, "card", "a", 0, 1.0)
+    before = record(history, "card", "b", 7 * DAY, 2.0)
+    record(history, "card", "c", KEEP_SECONDS, 3.0)
+    assert record(history, "card", "b", 7 * DAY, 2.0) == before == [(0, 1.0)]
 
 
 def test_feature_names():

@@ -14,7 +14,7 @@ Rules for the rolling features:
 
 ## Redis
 
-Each card has one sorted set, `history:<namespace>:<card key>`. The member is `<amount>|<transaction ID>` and the score is the event time. A redelivered event overwrites itself, so it is never counted twice.
+Each card has one sorted set, `history:<run ID>:<card key>`. The member is `<amount>|<transaction ID>` and the score is the event time. A redelivered event overwrites itself, so it is never counted twice.
 
 Entries are dropped by event time, 14 days behind the card's newest event. That is twice the longest window, so an event redelivered after newer ones still finds its full window. A retry more than 7 days of event time late could get different features.
 

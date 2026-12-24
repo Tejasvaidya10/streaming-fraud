@@ -5,10 +5,11 @@ event, because real labels arrive long after the transaction.
 """
 
 import json
-import math
 
 SCHEMA_VERSION = 1
 TOPIC = "transactions"
+SCORES_TOPIC = "scores"
+DEAD_LETTER_TOPIC = "transactions.dlq"
 
 AMOUNT = "TransactionAmt"
 CARD_FIELDS = ("card1", "card2", "card3", "card5", "addr1", "addr2")
@@ -63,14 +64,20 @@ def encode(event: dict) -> bytes:
 
 
 def _is_number(value) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    """Finite, and small enough for the model's float32."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and abs(value) < 1e30
+
+
+def _is_plain_text(value: str) -> bool:
+    """Safe to use as a key and to store: Postgres rejects NUL and broken Unicode."""
+    return 0 < len(value) <= 200 and value.isprintable()
 
 
 def decode(data: bytes | None) -> dict:
     """Parse and check a message. Raises InvalidEvent with a reason."""
     try:
         event = json.loads(data)
-    except (TypeError, ValueError) as error:
+    except (TypeError, ValueError, RecursionError) as error:
         raise InvalidEvent("not valid JSON") from error
     if not isinstance(event, dict):
         raise InvalidEvent("not a JSON object")
@@ -79,10 +86,12 @@ def decode(data: bytes | None) -> dict:
             raise InvalidEvent(f"missing {name}")
         if not isinstance(event[name], kind) or isinstance(event[name], bool):
             raise InvalidEvent(f"{name} must be {kind.__name__}")
+        if kind is int and not 0 <= event[name] < 2**53:  # exact as a Redis score
+            raise InvalidEvent(f"{name} is out of range")
+        if kind is str and not _is_plain_text(event[name]):
+            raise InvalidEvent(f"{name} must be 1 to 200 printable characters")
     if event["schema_version"] != SCHEMA_VERSION:
         raise InvalidEvent(f"unsupported schema_version {event['schema_version']}")
-    if not event["transaction_id"] or not event["card_key"]:
-        raise InvalidEvent("empty transaction_id or card_key")
     raw = event["raw"]
     for name in RAW_FIELDS:
         if name not in raw:

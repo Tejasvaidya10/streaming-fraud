@@ -2,7 +2,7 @@
 
 import math
 
-from events import AMOUNT, RAW_FIELDS
+from events import RAW_FIELDS
 
 WINDOWS = {"1h": 3600, "24h": 86400, "7d": 7 * 86400}
 LONGEST_WINDOW = max(WINDOWS.values())
@@ -36,7 +36,6 @@ def feature_vector(event: dict, earlier: list[tuple[int, float]]) -> list[float]
     ]
 
 
-def live_features(event: dict, history) -> list[float]:
-    """Record the event in the card's history, and build its features from what came before it."""
-    earlier = history.record(event["card_key"], event["transaction_id"], event["event_time"], event["raw"][AMOUNT])
-    return feature_vector(event, earlier)
+def live_features(events: list[dict], history) -> list[list[float]]:
+    """Record each event in its card's history, and build its features from what came before it."""
+    return [feature_vector(event, earlier) for event, earlier in zip(events, history.record(events))]

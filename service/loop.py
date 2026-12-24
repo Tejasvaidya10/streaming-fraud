@@ -1,0 +1,88 @@
+"""Consume in batches, and commit a batch only after it is fully handled.
+
+A crash between handling and committing means the batch is handled again, so
+handlers must give the same result when they see a message twice.
+"""
+
+import logging
+import signal
+import threading
+from collections.abc import Callable
+
+from confluent_kafka import Consumer, KafkaError, KafkaException, Message
+
+log = logging.getLogger(__name__)
+
+_OUTAGE = {KafkaError._TRANSPORT, KafkaError._ALL_BROKERS_DOWN, KafkaError._TIMED_OUT, KafkaError._RESOLVE}
+
+
+def stop_on_signals() -> threading.Event:
+    """Set on SIGTERM or SIGINT, so the service can finish its batch before leaving."""
+    stop = threading.Event()
+    for name in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(name, lambda *_: stop.set())
+    return stop
+
+
+def make_consumer(brokers: str, group: str) -> Consumer:
+    return Consumer({
+        "bootstrap.servers": brokers,
+        "group.id": group,
+        "enable.auto.commit": False,
+        "auto.offset.reset": "earliest",
+        # How long a crashed pod's partitions wait before another pod takes them over.
+        "session.timeout.ms": 10000,
+        # Only the partitions that move are paused when a pod joins or leaves.
+        "partition.assignment.strategy": "cooperative-sticky",
+    })
+
+
+def _next_batch(consumer: Consumer, size: int) -> list[Message]:
+    """Wait for one message, then take what else is already here. Never waits for a batch to fill up."""
+    first = consumer.poll(0.5)
+    if first is None:
+        return []
+    batch = []
+    for message in [first, *consumer.consume(size - 1, timeout=0)]:
+        error = message.error()
+        if error is None:
+            batch.append(message)
+        elif error.retriable() or error.code() in _OUTAGE:
+            log.warning("broker problem, the client keeps retrying: %s", error)
+        else:
+            raise KafkaException(error)
+    return batch
+
+
+def run(
+    consumer: Consumer, topic: str, handle: Callable[[list[Message]], None], stop: threading.Event,
+    batch_size: int = 200,
+) -> None:
+    """Handle batches until stop is set, then leave the group. An error in handle ends the loop uncommitted."""
+    consumer.subscribe([topic])
+    try:
+        while not stop.is_set():
+            batch = _next_batch(consumer, batch_size)
+            if not batch:
+                continue
+            handle(batch)
+            try:
+                consumer.commit(asynchronous=False)
+            except KafkaException as error:
+                # The partitions moved, or the broker is away. The batch may come again, which is safe.
+                log.warning("commit failed: %s", error)
+    finally:
+        consumer.close()
+
+
+def retry(action: Callable, errors: tuple[type[Exception], ...], what: str, stop: threading.Event):
+    """Repeat action until it works, so an outage pauses the service. Raises if asked to stop meanwhile."""
+    delay = 0.1
+    while True:
+        try:
+            return action()
+        except errors as error:
+            log.warning("%s unavailable, trying again in %.1f s: %s", what, delay, error)
+            if stop.wait(delay):
+                raise
+            delay = min(delay * 2, 2)

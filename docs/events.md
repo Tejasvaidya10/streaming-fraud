@@ -6,12 +6,14 @@ Topic `transactions`, one JSON object per message. The message key is `card_key`
 |---|---|---|
 | `schema_version` | int | Currently 1. Other versions are rejected. |
 | `transaction_id` | string | `<run_id>-<loop>-<dataset TransactionID>`. Unique across runs. |
-| `run_id` | string | One replay run. |
+| `run_id` | string | One replay run. Each run has its own card histories. |
 | `sequence` | int | Position in the run, from 0. |
 | `card_key` | string | Stand-in card ID, see below. |
 | `event_time` | int | Seconds, from the dataset's `TransactionDT`. Drives the rolling windows. |
 | `sent_at_us` | int | Wall clock at sending, in microseconds since 1970. Drives latency. |
 | `raw` | object | 38 dataset columns: `TransactionAmt`, `dist1-2`, `card1-3`, `card5`, `addr1-2`, `C1-C14`, `D1-D15`. Numbers, or null when missing. Only the amount is required. |
+
+IDs are 1 to 200 printable characters. A message that breaks any of these rules goes to `transactions.dlq` with the reason.
 
 The fraud label is never in an event, because real labels arrive much later.
 

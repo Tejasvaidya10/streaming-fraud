@@ -2,36 +2,36 @@ RATE ?= 100
 COUNT ?= 3000
 RAW ?= data/raw/train_transaction.csv
 INPUT ?= data/transactions.parquet
+MODEL_DIR ?= models/ieee-cis
 RUN_ID ?= $(shell date -u +%Y%m%dT%H%M%S)
 RUN_ID := $(RUN_ID)
-
 SENTRYNET ?= ../SentryNet
 
-.PHONY: up down test data sample generate check-run train compare
+.PHONY: up down test data sample generate check-run train compare scorer writer check-scores clear-history
 
-up:            ## start the broker and Redis, and create the topics
-	docker compose up -d --wait redpanda redis
+up:            ## start the broker, Redis and Postgres, and create the topics
+	docker compose up -d --wait redpanda redis postgres
 	docker compose run --rm topics
 
 down:          ## stop everything, keep the data
 	docker compose down
 
-test:          ## needs Docker: the parity tests use a real Redis
-	docker compose up -d --wait redis
+test:          ## needs Docker: some tests use the real broker, Redis and Postgres
+	docker compose up -d --wait redpanda redis postgres
 	uv run ruff check .
 	uv run pytest -q
 
 data:          ## prepare the real dataset for replay
 	uv run python -m generator.prepare --raw "$(RAW)"
 
-sample:        ## prepare the made-up sample for replay
+sample:        ## prepare the made-up sample for replay, and train a model on it
 	uv run python -m generator.prepare --raw sample/transactions.csv --out data/sample.parquet
+	uv run python -m training.train --input data/sample.parquet --out models/sample
 
 generate:      ## send COUNT events at RATE per second
 	uv run python -m generator --input $(INPUT) --rate $(RATE) --count $(COUNT) --run-id $(RUN_ID)
 
-check-run:     ## send a run, then check its order, completeness and rate
-	uv run python -m generator --input $(INPUT) --rate $(RATE) --count $(COUNT) --run-id $(RUN_ID)
+check-run: generate  ## send a run, then check its order, completeness and rate
 	uv run python -m generator.check --run-id $(RUN_ID) --count $(COUNT)
 
 train:         ## train on the prepared real dataset
@@ -40,3 +40,15 @@ train:         ## train on the prepared real dataset
 compare:       ## retrain SentryNet from its folder, and compare both models on the same test period
 	$(SENTRYNET)/.venv/bin/python training/score_sentrynet.py $(SENTRYNET) models/sentrynet_test_scores.parquet
 	uv run python -m training.compare models/sentrynet_test_scores.parquet models/ieee-cis/test_scores.parquet
+
+scorer:        ## run one scorer in this terminal
+	MODEL_DIR=$(MODEL_DIR) uv run python -m scorer
+
+writer:        ## run the writer in this terminal
+	uv run python -m writer
+
+check-scores: generate  ## send a run through the scorer and writer, and check each event has one row
+	uv run python -m writer.check --run-id $(RUN_ID) --count $(COUNT)
+
+clear-history: ## delete all card histories in Redis
+	docker compose exec redis redis-cli -n 0 flushdb

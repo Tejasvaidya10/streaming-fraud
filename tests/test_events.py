@@ -32,7 +32,11 @@ def test_card_key_keeps_missing_apart_from_values(event):
     ({"card_key": None}, "card_key must be str"),
     ({"sequence": True}, "sequence must be int"),
     ({"schema_version": 2}, "unsupported schema_version 2"),
-    ({"transaction_id": ""}, "empty"),
+    ({"transaction_id": ""}, "transaction_id must be 1 to 200"),
+    ({"card_key": "a\x00b"}, "card_key must be 1 to 200"),
+    ({"run_id": "\ud800"}, "run_id must be 1 to 200"),
+    ({"event_time": -1}, "event_time is out of range"),
+    ({"event_time": 10**400}, "event_time is out of range"),
 ])
 def test_bad_header(event, change, reason):
     with pytest.raises(InvalidEvent, match=reason):
@@ -44,6 +48,8 @@ def test_bad_header(event, change, reason):
     ("TransactionAmt", -1, "zero or more"),
     ("C1", "x", "raw.C1 must be a number"),
     ("C1", float("nan"), "raw.C1 must be a number"),
+    ("C1", 1e39, "raw.C1 must be a number"),
+    ("C1", 10**400, "raw.C1 must be a number"),
 ])
 def test_bad_raw_value(event, field, value, reason):
     event["raw"][field] = value
@@ -60,7 +66,7 @@ def test_missing_parts(event):
         decode(encode(event))
 
 
-@pytest.mark.parametrize("data", [None, b"", b"{oops", b"\xff\xfe", b"[1]"])
+@pytest.mark.parametrize("data", [None, b"", b"{oops", b"\xff\xfe", b"[1]", b"[" * 100_000])
 def test_not_an_event(data):
     with pytest.raises(InvalidEvent):
         decode(data)

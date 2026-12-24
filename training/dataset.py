@@ -1,5 +1,6 @@
 """Build the training table by replaying the transactions through the live feature code."""
 
+from itertools import batched
 from pathlib import Path
 
 import numpy as np
@@ -15,8 +16,10 @@ def build_table(transactions: Path) -> pd.DataFrame:
     labels = pq.read_table(transactions, columns=["TransactionID", "TransactionDT", "isFraud"]).to_pandas()
     values = np.empty((len(labels), len(FEATURES)), dtype="float32")
     history = MemoryHistory()
-    for i, event in enumerate(replay_events(transactions, "training")):
-        values[i] = live_features(event, history)
+    row = 0
+    for events in batched(replay_events(transactions, "training"), 1000):
+        values[row:row + len(events)] = live_features(events, history)
+        row += len(events)
     return pd.concat([labels, pd.DataFrame(values, columns=list(FEATURES))], axis=1)
 
 
