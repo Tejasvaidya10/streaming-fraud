@@ -8,6 +8,7 @@ resources:
   - postgres.yaml
   - settings.yaml
   - scorer.yaml
+  - autoscaling.yaml
   - writer.yaml
 configMapGenerator:
   - name: setup-broker

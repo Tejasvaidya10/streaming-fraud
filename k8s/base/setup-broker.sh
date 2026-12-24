@@ -19,7 +19,7 @@ create() {
   fi
 }
 
-# Broker append time lets the check measure the rate at which events arrive.
+# Broker append time shows when events really arrived, and when scores were really published.
 create transactions -p "$PARTITIONS" -c message.timestamp.type=LogAppendTime
-create scores -p "$PARTITIONS"
+create scores -p "$PARTITIONS" -c message.timestamp.type=LogAppendTime
 create transactions.dlq -p 1

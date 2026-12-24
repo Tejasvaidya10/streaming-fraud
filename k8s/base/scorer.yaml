@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: scorer
 spec:
-  replicas: 1
+  # No replicas here: KEDA sets them, see autoscaling.yaml.
   selector:
     matchLabels:
       app: scorer
@@ -50,10 +50,10 @@ spec:
             timeoutSeconds: 5
           resources:
             requests:
-              cpu: 250m
+              cpu: 200m
               memory: 192Mi
             limits:
-              cpu: "1"
+              cpu: 200m  # kept low on purpose, so that load needs more than one scorer
               memory: 512Mi
           securityContext:
             allowPrivilegeEscalation: false

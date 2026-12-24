@@ -8,7 +8,7 @@ transactions -> scorer <-> Redis
 
 ## Scorer
 
-For each batch (whatever has arrived, up to 200 messages):
+For each batch (what arrives within 10 ms of the first message, up to 200 messages):
 
 1. Check each message. See [events.md](events.md) for the format.
 2. Record the events in Redis and build their features, in one round trip.

@@ -2,7 +2,9 @@
 
 Scores card transactions for fraud as they arrive, on a local Kubernetes cluster, with lag-based autoscaling, failure recovery and drift monitoring.
 
-**Status:** in progress. Transactions are generated, scored and stored on a local Kubernetes cluster. Metrics, a dashboard and alerts are in place. Autoscaling and drift alerts are not built yet.
+**Status:** in progress. Transactions are generated, scored and stored on a local Kubernetes cluster. It adds and removes scorers with the load, and has metrics, a dashboard and alerts. Failure tests and drift alerts are not built yet.
+
+![Scorers going from 1 to 8 and back to 1 as traffic rises and falls](benchmarks/scaling.png)
 
 ## Try it
 
@@ -26,6 +28,8 @@ make deploy MODEL=ieee-cis
 make load MODEL=ieee-cis RATE=500 COUNT=5000
 ```
 
+`make load-test` repeats the load tests in [the results](benchmarks/results.md).
+
 If you already have the file, use `make data RAW=path/to/train_transaction.csv`.
 
 ## Development
@@ -37,7 +41,7 @@ If you already have the file, use `make data RAW=path/to/train_transaction.csv`.
 - [Event format and card key](docs/events.md)
 - [Features and how training and scoring stay the same](docs/features.md)
 - [Scoring, dead letters and the writer](docs/scoring.md)
-- [Kubernetes setup](docs/kubernetes.md)
+- [Kubernetes setup and autoscaling](docs/kubernetes.md)
 - [Monitoring, latency target and alerts](docs/monitoring.md)
 - [Results](benchmarks/results.md)
 

@@ -10,14 +10,18 @@ dependencies = [
     "prometheus-client>=0.27.0",
     "psycopg[binary]>=3.3.11",
     "pyarrow>=25",
-    "redis>=8.2.1",
+    "redis[hiredis]>=8.2.1",
     "xgboost>=3.5.0",
 ]
 
 [dependency-groups]
 # Data prep and training run on the host, so the image leaves these out.
 training = ["pandas>=3.0", "scikit-learn>=1.10"]
-dev = ["pytest>=9", "ruff>=0.17"]
+dev = [
+    "matplotlib>=3.10",
+    "pytest>=9",
+    "ruff>=0.17",
+]
 
 [build-system]
 requires = ["hatchling"]

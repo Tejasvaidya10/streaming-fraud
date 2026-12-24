@@ -17,6 +17,11 @@ log = logging.getLogger(__name__)
 _OUTAGE = {KafkaError._TRANSPORT, KafkaError._ALL_BROKERS_DOWN, KafkaError._TIMED_OUT, KafkaError._RESOLVE}
 
 
+# Every batch costs a few round trips, whatever its size. Taking messages one by one as they arrive
+# keeps a scorer busy with overhead, so it hits its CPU limit at a fraction of the load it can handle.
+GATHER_SECONDS = 0.01
+
+
 def stop_on_signals() -> threading.Event:
     """Set on SIGTERM or SIGINT, so the service can finish its batch before leaving."""
     stop = threading.Event()
@@ -52,12 +57,12 @@ def make_consumer(brokers: str, group: str) -> Consumer:
 
 
 def _next_batch(consumer: Consumer, size: int) -> list[Message]:
-    """Wait for one message, then take what else is already here. Never waits for a batch to fill up."""
+    """Wait for one message, then gather more for a few milliseconds."""
     first = consumer.poll(0.5)
     if first is None:
         return []
     batch = []
-    for message in [first, *consumer.consume(size - 1, timeout=0)]:
+    for message in [first, *consumer.consume(size - 1, timeout=GATHER_SECONDS)]:
         error = message.error()
         if error is None:
             batch.append(message)

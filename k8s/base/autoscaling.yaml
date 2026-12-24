@@ -1,0 +1,38 @@
+# Adds scorers when messages pile up, and removes them when traffic drops.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: scorer
+spec:
+  scaleTargetRef:
+    name: scorer
+  minReplicaCount: 1
+  maxReplicaCount: 8  # must stay at or below the 12 partitions, or the extra scorers sit idle
+  pollingInterval: 5
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 60  # wait out short dips before removing scorers
+          policies:
+            - type: Pods
+              value: 1
+              periodSeconds: 15
+  # KEDA uses whichever trigger asks for more scorers.
+  triggers:
+    # Lag: messages are piling up, so add scorers to clear them.
+    - type: kafka
+      metadata:
+        bootstrapServers: redpanda.fraud.svc.cluster.local:9092
+        consumerGroup: scorer
+        topic: transactions
+        lagThreshold: "500"  # waiting messages per scorer
+        offsetResetPolicy: earliest
+    # Arrival rate: keep enough scorers for the traffic. With lag alone, the lag
+    # drops to zero once there are enough scorers, KEDA removes them while the
+    # traffic is still high, and the lag comes straight back.
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus.fraud.svc.cluster.local:9090
+        query: sum(rate(redpanda_kafka_records_produced_total{redpanda_topic="transactions"}[15s])) or vector(0)
+        threshold: "625"  # events per second per scorer, at its 200m CPU limit

@@ -17,6 +17,15 @@ fi
 docker build -q --provenance=false -t streaming-fraud:dev .
 kind load docker-image streaming-fraud:dev --name "$CLUSTER"
 
+# KEDA scales the scorer. It gets its own namespace.
+keda=https://github.com/kedacore/keda/releases/download/v2.21.2/keda-2.21.2-core.yaml
+if ! kube get deployment keda-operator -n keda >/dev/null 2>&1; then
+  kubectl --context "kind-$CLUSTER" apply --server-side -f "$keda" >/dev/null
+fi
+for name in keda-operator keda-metrics-apiserver; do
+  kubectl --context "kind-$CLUSTER" -n keda rollout status "deployment/$name" --timeout=300s
+done
+
 kube apply -f k8s/base/namespace.yaml
 if ! kube get secret postgres >/dev/null 2>&1; then
   # Made here, so no password is ever in the repo. It lives as long as the cluster.

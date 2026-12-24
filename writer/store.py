@@ -13,23 +13,24 @@ from writer.metrics import ROWS_WRITTEN
 
 TABLE = """
 CREATE TABLE IF NOT EXISTS scores (
-    transaction_id text PRIMARY KEY,
-    run_id         text NOT NULL,
-    sequence       bigint NOT NULL,
-    card_key       text NOT NULL,
-    event_time     bigint NOT NULL,
-    sent_at_us     bigint NOT NULL,
-    scored_at_us   bigint NOT NULL,
-    score          double precision NOT NULL,
-    flagged        boolean NOT NULL,
-    model_version  text NOT NULL,
-    features       jsonb NOT NULL,
-    written_at     timestamptz NOT NULL DEFAULT now()
+    transaction_id  text PRIMARY KEY,
+    run_id          text NOT NULL,
+    sequence        bigint NOT NULL,
+    card_key        text NOT NULL,
+    event_time      bigint NOT NULL,
+    sent_at_us      bigint NOT NULL,
+    scored_at_us    bigint NOT NULL,
+    published_at_us bigint NOT NULL,
+    score           double precision NOT NULL,
+    flagged         boolean NOT NULL,
+    model_version   text NOT NULL,
+    features        jsonb NOT NULL,
+    written_at      timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS scores_run ON scores (run_id, sequence);
 """
 COLUMNS = ("transaction_id", "run_id", "sequence", "card_key", "event_time", "sent_at_us", "scored_at_us",
-           "score", "flagged", "model_version", "features")
+           "published_at_us", "score", "flagged", "model_version", "features")
 UPSERT = (
     f"INSERT INTO scores ({', '.join(COLUMNS)}) VALUES ({', '.join(f'%({c})s' for c in COLUMNS)}) "
     "ON CONFLICT (transaction_id) DO UPDATE SET "
@@ -53,8 +54,9 @@ class ScoreStore:
     def handle(self, messages: list[Message]) -> None:
         """Returns only when the rows are committed. Waits out a Postgres outage."""
         rows = [json.loads(m.value()) for m in messages]
-        for row in rows:
+        for row, message in zip(rows, messages):
             row["features"] = Jsonb(row["features"])
+            row["published_at_us"] = message.timestamp()[1] * 1000  # the broker's clock, in milliseconds
         retry(lambda: self._write(rows), (psycopg.OperationalError,), "Postgres", self._stop, self._beat)
         ROWS_WRITTEN.inc(len(rows))
 

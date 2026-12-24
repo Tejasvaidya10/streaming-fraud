@@ -47,7 +47,8 @@ spec:
             - --check=false
             - --node-id=0
             - --kafka-addr=0.0.0.0:9092
-            - --advertise-kafka-addr=redpanda:9092
+            # The full name, because KEDA connects from another namespace.
+            - --advertise-kafka-addr=redpanda.fraud.svc.cluster.local:9092
           ports:
             - containerPort: 9092
             - name: metrics
