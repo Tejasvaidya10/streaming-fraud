@@ -1,0 +1,27 @@
+# Data: IEEE-CIS files must never be committed (competition rules)
+data/
+*.csv
+*.parquet
+!sample/*.csv
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+kaggle.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local run output
+mlruns/
+*.log
+.DS_Store
+.claude/
