@@ -21,6 +21,7 @@ dist/
 build/
 
 # Local run output
+models/
 mlruns/
 *.log
 .DS_Store

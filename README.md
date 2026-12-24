@@ -2,7 +2,7 @@
 
 Scores card transactions for fraud as they arrive, on a local Kubernetes cluster, with lag-based autoscaling, failure recovery and drift monitoring.
 
-**Status:** in progress. The broker, the event format and the event generator work. The scorer, Kubernetes setup and monitoring are not built yet.
+**Status:** in progress. The broker, event generator, shared features and model training work. The scorer, Kubernetes setup and monitoring are not built yet.
 
 ## Try it
 
@@ -14,7 +14,7 @@ make sample
 make check-run INPUT=data/sample.parquet RATE=300 COUNT=1500
 ```
 
-`check-run` sends events at a fixed rate, reads them back, and checks that none are missing or duplicated, that each card's events are in order, and how fast they arrived. `make down` stops the broker, and `make test` runs the tests.
+`check-run` sends events at a fixed rate, reads them back, and checks that none are missing or duplicated, that each card's events are in order, and how fast they arrived. `make down` stops the containers, and `make test` runs the tests, which start a local Redis.
 
 ## Real data
 
@@ -24,6 +24,7 @@ The [IEEE-CIS Fraud Detection](https://www.kaggle.com/c/ieee-fraud-detection) da
 ./scripts/download_data.sh
 make data
 make check-run RATE=500 COUNT=5000
+make train
 ```
 
 If you already have the file, use `make data RAW=path/to/train_transaction.csv`.
@@ -31,5 +32,7 @@ If you already have the file, use `make data RAW=path/to/train_transaction.csv`.
 ## Docs
 
 - [Event format and card key](docs/events.md)
+- [Features and how training and scoring stay the same](docs/features.md)
+- [Results](benchmarks/results.md)
 
 Builds on the data and drift work in [SentryNet](https://github.com/Tejasvaidya10/SentryNet).
