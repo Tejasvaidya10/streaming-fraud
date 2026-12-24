@@ -2,7 +2,7 @@
 
 Scores card transactions for fraud as they arrive, on a local Kubernetes cluster, with lag-based autoscaling, failure recovery and drift monitoring.
 
-**Status:** in progress. Transactions are generated, scored and stored on a local Kubernetes cluster. It adds and removes scorers with the load, and has metrics, a dashboard and alerts. Failure tests and drift alerts are not built yet.
+**Status:** in progress. Transactions are generated, scored and stored on a local Kubernetes cluster. It adds and removes scorers with the load, and has metrics, a dashboard and alerts. It loses nothing when a scorer, the broker, Redis or Postgres fails. Drift alerts are not built yet.
 
 ![Scorers going from 1 to 8 and back to 1 as traffic rises and falls](benchmarks/scaling.png)
 
@@ -43,6 +43,7 @@ If you already have the file, use `make data RAW=path/to/train_transaction.csv`.
 - [Scoring, dead letters and the writer](docs/scoring.md)
 - [Kubernetes setup and autoscaling](docs/kubernetes.md)
 - [Monitoring, latency target and alerts](docs/monitoring.md)
+- [Failure tests](docs/failure-tests.md)
 - [Results](benchmarks/results.md)
 
 Builds on the data and drift work in [SentryNet](https://github.com/Tejasvaidya10/SentryNet).

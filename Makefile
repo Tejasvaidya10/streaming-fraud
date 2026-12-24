@@ -10,7 +10,7 @@ RUN_ID := $(RUN_ID)
 SENTRYNET ?= ../SentryNet
 
 .PHONY: up down test data sample generate check-run train compare scorer writer check-scores clear-history \
-	demo deploy load load-test status dashboard undeploy
+	demo deploy load load-test failure-test status dashboard undeploy
 
 up:            ## start the broker, Redis and Postgres, and create the topics
 	docker compose up -d --wait redpanda redis postgres
@@ -71,11 +71,14 @@ deploy:        ## create or update the cluster
 load:          ## send COUNT events at RATE per second inside the cluster, and check the rows. BAD adds broken ones
 	INPUT=$(FILE) RATE=$(RATE) COUNT=$(COUNT) BAD=$(BAD) RUN_ID=$(shell echo $(RUN_ID) | tr A-Z a-z) TIMEOUT=$(TIMEOUT) ./scripts/load.sh
 
-load-test:     ## run the load tests (about an hour) and draw the chart. Clears the cluster's scores and histories
+load-test:     ## run the load tests (about 35 minutes) and draw the chart. Clears the cluster's scores and histories
 	rm -f benchmarks/load_runs.json
 	uv run python -m benchmarks.load_test matrix
 	uv run python -m benchmarks.load_test trace
 	uv run python -m benchmarks.report
+
+failure-test:  ## break each part under load, 3 times each, and check nothing is lost (about 25 minutes)
+	uv run python -m benchmarks.failure_test
 
 status:
 	kubectl --context kind-streaming-fraud -n fraud get pods,jobs

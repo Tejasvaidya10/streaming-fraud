@@ -1,0 +1,5 @@
+# Settings from the broker's very first start. setup-broker.sh sets them on brokers that already exist.
+
+# A client that asks for a topic before setup-broker.sh has run would otherwise create it, with 1 partition.
+auto_create_topics_enabled: false
+write_caching_default: "false"

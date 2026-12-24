@@ -1,0 +1,350 @@
+[
+ {
+  "fault": "scorer",
+  "repeat": 1,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 12,
+  "scoring_worst_ms": 10918,
+  "storing_recovery_s": 0,
+  "storing_worst_ms": 108,
+  "restarts": {
+   "scorer": 1
+  },
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 1000.0 per second",
+   "behind schedule: p50 0.16 ms, p99 0.61 ms, max 102.82 ms"
+  ]
+ },
+ {
+  "fault": "bad-events",
+  "repeat": 1,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 100,
+  "dead_letters": 100,
+  "scoring_recovery_s": 20,
+  "scoring_worst_ms": 663,
+  "storing_recovery_s": 0,
+  "storing_worst_ms": 202,
+  "restarts": {},
+  "generator": [
+   "sent 60000 and 100 bad, delivered 60100, failed 0, rate 999.9 per second",
+   "behind schedule: p50 0.15 ms, p99 3.90 ms, max 157.83 ms"
+  ]
+ },
+ {
+  "fault": "postgres",
+  "repeat": 1,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 4,
+  "scoring_worst_ms": 166,
+  "storing_recovery_s": 34,
+  "storing_worst_ms": 32214,
+  "restarts": {},
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 1000.0 per second",
+   "behind schedule: p50 0.14 ms, p99 2.47 ms, max 199.42 ms"
+  ]
+ },
+ {
+  "fault": "scorer",
+  "repeat": 2,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 1,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 18,
+  "scoring_worst_ms": 10824,
+  "storing_recovery_s": 0,
+  "storing_worst_ms": 47,
+  "restarts": {
+   "scorer": 1
+  },
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 1000.0 per second",
+   "behind schedule: p50 0.15 ms, p99 0.62 ms, max 314.85 ms"
+  ]
+ },
+ {
+  "fault": "bad-events",
+  "repeat": 2,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 100,
+  "dead_letters": 100,
+  "scoring_recovery_s": 24,
+  "scoring_worst_ms": 252,
+  "storing_recovery_s": 0,
+  "storing_worst_ms": 114,
+  "restarts": {},
+  "generator": [
+   "sent 60000 and 100 bad, delivered 60100, failed 0, rate 1000.0 per second",
+   "behind schedule: p50 0.09 ms, p99 0.50 ms, max 87.45 ms"
+  ]
+ },
+ {
+  "fault": "postgres",
+  "repeat": 2,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 1,
+  "scoring_worst_ms": 148,
+  "storing_recovery_s": 34,
+  "storing_worst_ms": 32171,
+  "restarts": {},
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 999.6 per second",
+   "behind schedule: p50 0.16 ms, p99 0.74 ms, max 87.74 ms"
+  ]
+ },
+ {
+  "fault": "scorer",
+  "repeat": 3,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 1,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 11,
+  "scoring_worst_ms": 10581,
+  "storing_recovery_s": 0,
+  "storing_worst_ms": 31,
+  "restarts": {
+   "scorer": 1
+  },
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 1000.0 per second",
+   "behind schedule: p50 0.10 ms, p99 0.30 ms, max 140.99 ms"
+  ]
+ },
+ {
+  "fault": "bad-events",
+  "repeat": 3,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 100,
+  "dead_letters": 100,
+  "scoring_recovery_s": 9,
+  "scoring_worst_ms": 406,
+  "storing_recovery_s": 0,
+  "storing_worst_ms": 223,
+  "restarts": {},
+  "generator": [
+   "sent 60000 and 100 bad, delivered 60100, failed 0, rate 999.9 per second",
+   "behind schedule: p50 0.08 ms, p99 17.42 ms, max 216.97 ms"
+  ]
+ },
+ {
+  "fault": "postgres",
+  "repeat": 3,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 0,
+  "scoring_worst_ms": 99,
+  "storing_recovery_s": 34,
+  "storing_worst_ms": 32150,
+  "restarts": {},
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 1000.0 per second",
+   "behind schedule: p50 0.16 ms, p99 0.33 ms, max 87.55 ms"
+  ]
+ },
+ {
+  "fault": "broker",
+  "repeat": 1,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 4,
+  "scoring_worst_ms": 3793,
+  "storing_recovery_s": 0,
+  "storing_worst_ms": 1879,
+  "restarts": {
+   "redpanda": 1
+  },
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 1000.0 per second",
+   "behind schedule: p50 0.16 ms, p99 0.35 ms, max 41.00 ms"
+  ]
+ },
+ {
+  "fault": "broker",
+  "repeat": 2,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 5,
+  "scoring_worst_ms": 4107,
+  "storing_recovery_s": 1,
+  "storing_worst_ms": 2333,
+  "restarts": {
+   "redpanda": 1
+  },
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 1000.0 per second",
+   "behind schedule: p50 0.08 ms, p99 0.74 ms, max 52.75 ms"
+  ]
+ },
+ {
+  "fault": "broker",
+  "repeat": 3,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 4,
+  "scoring_worst_ms": 3574,
+  "storing_recovery_s": 35,
+  "storing_worst_ms": 33866,
+  "restarts": {
+   "redpanda": 1
+  },
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 999.9 per second",
+   "behind schedule: p50 0.19 ms, p99 1.98 ms, max 124.71 ms"
+  ]
+ },
+ {
+  "fault": "redis",
+  "repeat": 1,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 2,
+  "scoring_worst_ms": 1537,
+  "storing_recovery_s": 0,
+  "storing_worst_ms": 28,
+  "restarts": {
+   "redis": 1
+  },
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 1000.0 per second",
+   "behind schedule: p50 0.15 ms, p99 0.36 ms, max 56.62 ms"
+  ]
+ },
+ {
+  "fault": "redis",
+  "repeat": 2,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 4,
+  "scoring_worst_ms": 3212,
+  "storing_recovery_s": 0,
+  "storing_worst_ms": 46,
+  "restarts": {
+   "redis": 1
+  },
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 1000.0 per second",
+   "behind schedule: p50 0.15 ms, p99 0.36 ms, max 36.93 ms"
+  ]
+ },
+ {
+  "fault": "redis",
+  "repeat": 3,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 4,
+  "scoring_worst_ms": 3316,
+  "storing_recovery_s": 0,
+  "storing_worst_ms": 32,
+  "restarts": {
+   "redis": 1
+  },
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 1000.0 per second",
+   "behind schedule: p50 0.08 ms, p99 0.53 ms, max 94.13 ms"
+  ]
+ }
+]

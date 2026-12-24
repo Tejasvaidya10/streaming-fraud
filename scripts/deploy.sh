@@ -36,6 +36,7 @@ kube create configmap model --dry-run=client -o yaml \
   kube apply --server-side --force-conflicts -f -
 
 updating=$(kube get deployment scorer -o name 2>/dev/null || true)
+kube delete job setup-broker --ignore-not-found  # so that it runs again, with the current settings
 kube apply -k k8s/base
 kube apply -k observability
 if [[ -n $updating ]]; then
@@ -43,6 +44,7 @@ if [[ -n $updating ]]; then
   kube rollout restart deployment/scorer deployment/writer
 fi
 
+kube wait --for=condition=complete job/setup-broker --timeout=300s
 for name in statefulset/redpanda statefulset/redis statefulset/postgres deployment/scorer deployment/writer \
   deployment/prometheus deployment/grafana; do
   kube rollout status "$name" --timeout=300s

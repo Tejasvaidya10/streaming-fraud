@@ -7,7 +7,8 @@ Everything runs on a local [kind](https://kind.sigs.k8s.io) cluster named `strea
 | `make demo` | From nothing: creates the cluster, deploys everything with a model trained on the made-up sample, sends 1,000 events and checks the rows |
 | `make deploy MODEL=ieee-cis` | Creates or updates the cluster with the real model (after `make data` and `make train`) |
 | `make load MODEL=ieee-cis RATE=500 COUNT=5000` | Sends a run from inside the cluster and checks it |
-| `make load-test` | Runs the load tests and draws the scaling chart, about an hour. Deletes the scores, card histories and messages in the cluster |
+| `make load-test` | Runs the load tests and draws the scaling chart, about 35 minutes. Deletes the scores, card histories and messages in the cluster |
+| `make failure-test` | Breaks each part under load and checks that nothing is lost, see [failure-tests.md](failure-tests.md) |
 | `make dashboard` | Opens Grafana and Prometheus on this machine, see [monitoring.md](monitoring.md) |
 | `make status` | Lists the pods and jobs |
 | `make undeploy` | Deletes the cluster and all its data |

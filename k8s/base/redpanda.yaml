@@ -46,6 +46,7 @@ spec:
             - --overprovisioned
             - --check=false
             - --node-id=0
+            - --unsafe-bypass-fsync=false  # the image skips saving to disk, unless told not to
             - --kafka-addr=0.0.0.0:9092
             # The full name, because KEDA connects from another namespace.
             - --advertise-kafka-addr=redpanda.fraud.svc.cluster.local:9092
@@ -68,6 +69,13 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/lib/redpanda/data
+            - name: bootstrap
+              mountPath: /etc/redpanda/.bootstrap.yaml
+              subPath: .bootstrap.yaml
+      volumes:
+        - name: bootstrap
+          configMap:
+            name: redpanda-bootstrap
   volumeClaimTemplates:
     - metadata:
         name: data

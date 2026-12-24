@@ -14,6 +14,9 @@ configMapGenerator:
   - name: setup-broker
     files:
       - setup-broker.sh
+  - name: redpanda-bootstrap
+    files:
+      - .bootstrap.yaml=redpanda-bootstrap.yaml
 generatorOptions:
   disableNameSuffixHash: true
 # Not here: the "postgres" Secret and the "model" ConfigMap. scripts/deploy.sh makes them.

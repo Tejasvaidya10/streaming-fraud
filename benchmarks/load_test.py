@@ -1,6 +1,6 @@
 """Load tests on the local cluster. Needs `make deploy MODEL=ieee-cis` first.
 
-    uv run python -m benchmarks.load_test matrix   # low, target and 2x, fixed and autoscaled, 5 times each
+    uv run python -m benchmarks.load_test matrix   # low, target and 2x, fixed and autoscaled, 3 times each
     uv run python -m benchmarks.load_test trace    # one low, high, low run for the replica chart
 
 Each run starts with empty topics, tables and card histories, and a short
@@ -19,7 +19,7 @@ RATES = {"low": 500, "target": 2500, "2x": 5000}
 FIXED_REPLICAS = 4  # enough for the target rate, by the autoscaler's 625 per second per scorer
 SECONDS = 60
 LAST_SECONDS = 20
-REPEATS = 5
+REPEATS = 3
 
 STATS = """
 WITH r AS (SELECT sent_at_us, published_at_us, (published_at_us - sent_at_us) / 1000.0 AS ms
@@ -67,10 +67,10 @@ def wait_until(check, what: str, seconds: float) -> None:
         time.sleep(1)
 
 
-def start_generator(run: str, rate: int, count: int) -> None:
+def start_generator(run: str, rate: int, count: int, bad: int = 0) -> None:
     job = (HERE.parent / "k8s" / "generator-job.yaml").read_text()
     for name, value in {"RUN_ID": run, "INPUT": "transactions.parquet", "RATE": rate,
-                        "COUNT": count, "BAD": 0}.items():
+                        "COUNT": count, "BAD": bad}.items():
         job = job.replace(name, str(value))
     kube("delete", "job", f"generator-{run}", "--ignore-not-found")
     kube("apply", "-f", "-", stdin=job)
@@ -93,9 +93,10 @@ def finish(run: str, count: int, seconds: float) -> str:
 def reset(replicas: int) -> None:
     pin_replicas(replicas)
     wait_until(lambda: ready_scorers() == (replicas, replicas), "scorers to settle", 120)
-    sql("TRUNCATE scores")
+    # On a new cluster the writer has not made the table yet.
+    sql("SELECT 'TRUNCATE scores' WHERE to_regclass('scores') IS NOT NULL \\gexec")
     kube("exec", "redis-0", "--", "redis-cli", "FLUSHALL")
-    for topic in ("transactions", "scores"):
+    for topic in ("transactions", "scores", "transactions.dlq"):
         kube("exec", "redpanda-0", "--", "rpk", "topic", "trim-prefix", topic, "--offset", "end", "--no-confirm")
     warm = f"warm-{int(time.time())}"
     start_generator(warm, 500, 2500)

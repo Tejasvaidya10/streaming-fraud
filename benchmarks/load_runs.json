@@ -6,16 +6,16 @@
   "repeat": 1,
   "rows": 30000,
   "latency_ms": [
-   15.081,
-   19.876199999999997,
-   38.84600999999999
+   15.171,
+   18.199,
+   30.499269999999957
   ],
-  "last_p95_ms": 19.696,
-  "max_waiting": 107,
+  "last_p95_ms": 18.188,
+  "max_waiting": 99,
   "max_ready": 4,
   "generator": [
    "sent 30000 and 0 bad, delivered 30000, failed 0, rate 500.0 per second",
-   "behind schedule: p50 0.09 ms, p99 1.46 ms, max 190.37 ms"
+   "behind schedule: p50 0.09 ms, p99 0.93 ms, max 177.80 ms"
   ]
  },
  {
@@ -25,187 +25,187 @@
   "repeat": 1,
   "rows": 30000,
   "latency_ms": [
-   14.271,
-   770.6961499999996,
-   2114.19441
+   12.527,
+   18.906,
+   21.76705999999999
   ],
-  "last_p95_ms": 1838.87005,
-  "max_waiting": 1252,
-  "max_ready": 1,
-  "generator": [
-   "sent 30000 and 0 bad, delivered 30000, failed 0, rate 499.9 per second",
-   "behind schedule: p50 0.11 ms, p99 3.21 ms, max 67.65 ms"
-  ]
- },
- {
-  "level": "target",
-  "rate": 2500,
-  "mode": "fixed",
-  "repeat": 1,
-  "rows": 150000,
-  "latency_ms": [
-   16.149,
-   3314.421599999999,
-   8647.619110000003
-  ],
-  "last_p95_ms": 8277.407599999995,
-  "max_waiting": 9595,
-  "max_ready": 4,
-  "generator": [
-   "sent 150000 and 0 bad, delivered 150000, failed 0, rate 2498.4 per second",
-   "behind schedule: p50 0.13 ms, p99 88.86 ms, max 237.44 ms"
-  ]
- },
- {
-  "level": "target",
-  "rate": 2500,
-  "mode": "autoscaled",
-  "repeat": 1,
-  "rows": 150000,
-  "latency_ms": [
-   15.977,
-   1642.94045,
-   2403.9435700000054
-  ],
-  "last_p95_ms": 43.42899999999995,
-  "max_waiting": 6424,
-  "max_ready": 5,
-  "generator": [
-   "sent 150000 and 0 bad, delivered 150000, failed 0, rate 2499.6 per second",
-   "behind schedule: p50 0.11 ms, p99 3.12 ms, max 330.62 ms"
-  ]
- },
- {
-  "level": "2x",
-  "rate": 5000,
-  "mode": "fixed",
-  "repeat": 1,
-  "rows": 300000,
-  "latency_ms": [
-   18.16,
-   1060.2237999999998,
-   1800.4290700000001
-  ],
-  "last_p95_ms": 1520.641,
-  "max_waiting": 6978,
-  "max_ready": 4,
-  "generator": [
-   "sent 300000 and 0 bad, delivered 300000, failed 0, rate 4999.6 per second",
-   "behind schedule: p50 0.09 ms, p99 5.68 ms, max 94.54 ms"
-  ]
- },
- {
-  "level": "2x",
-  "rate": 5000,
-  "mode": "autoscaled",
-  "repeat": 1,
-  "rows": 300000,
-  "latency_ms": [
-   2669.592,
-   12189.5027,
-   15541.260530000001
-  ],
-  "last_p95_ms": 7850.306399999998,
-  "max_waiting": 38975,
-  "max_ready": 8,
-  "generator": [
-   "sent 300000 and 0 bad, delivered 300000, failed 0, rate 4999.4 per second",
-   "behind schedule: p50 0.09 ms, p99 300.21 ms, max 499.55 ms"
-  ]
- },
- {
-  "level": "low",
-  "rate": 500,
-  "mode": "fixed",
-  "repeat": 2,
-  "rows": 30000,
-  "latency_ms": [
-   14.855,
-   17.889,
-   28.558229999999963
-  ],
-  "last_p95_ms": 17.644049999999996,
-  "max_waiting": 67,
-  "max_ready": 4,
-  "generator": [
-   "sent 30000 and 0 bad, delivered 30000, failed 0, rate 500.0 per second",
-   "behind schedule: p50 0.15 ms, p99 0.86 ms, max 50.87 ms"
-  ]
- },
- {
-  "level": "low",
-  "rate": 500,
-  "mode": "autoscaled",
-  "repeat": 2,
-  "rows": 30000,
-  "latency_ms": [
-   11.976,
-   17.762,
-   19.97
-  ],
-  "last_p95_ms": 17.735,
-  "max_waiting": 49,
+  "last_p95_ms": 18.79705,
+  "max_waiting": 86,
   "max_ready": 1,
   "generator": [
    "sent 30000 and 0 bad, delivered 30000, failed 0, rate 500.0 per second",
-   "behind schedule: p50 0.10 ms, p99 0.39 ms, max 39.94 ms"
+   "behind schedule: p50 0.14 ms, p99 0.50 ms, max 149.71 ms"
   ]
  },
  {
   "level": "target",
   "rate": 2500,
   "mode": "fixed",
-  "repeat": 2,
+  "repeat": 1,
   "rows": 150000,
   "latency_ms": [
-   11.795,
-   19.468,
-   81.953
+   13.296,
+   25.27704999999999,
+   67.18603000000003
   ],
-  "last_p95_ms": 52.082,
-  "max_waiting": 360,
+  "last_p95_ms": 21.46605,
+  "max_waiting": 522,
   "max_ready": 4,
   "generator": [
-   "sent 150000 and 0 bad, delivered 150000, failed 0, rate 2499.9 per second",
-   "behind schedule: p50 0.12 ms, p99 0.89 ms, max 48.77 ms"
+   "sent 150000 and 0 bad, delivered 150000, failed 0, rate 2499.8 per second",
+   "behind schedule: p50 0.09 ms, p99 1.28 ms, max 73.48 ms"
   ]
  },
  {
   "level": "target",
   "rate": 2500,
   "mode": "autoscaled",
-  "repeat": 2,
+  "repeat": 1,
   "rows": 150000,
   "latency_ms": [
-   13.8045,
-   94.264,
-   804.7169400000009
+   17.023,
+   462.9703999999999,
+   845.1780000000019
   ],
-  "last_p95_ms": 18.165,
-  "max_waiting": 2727,
-  "max_ready": 5,
+  "last_p95_ms": 42.75744999999989,
+  "max_waiting": 2713,
+  "max_ready": 4,
   "generator": [
    "sent 150000 and 0 bad, delivered 150000, failed 0, rate 2499.9 per second",
-   "behind schedule: p50 0.11 ms, p99 0.62 ms, max 49.10 ms"
+   "behind schedule: p50 0.09 ms, p99 3.57 ms, max 101.69 ms"
   ]
  },
  {
   "level": "2x",
   "rate": 5000,
   "mode": "fixed",
-  "repeat": 2,
+  "repeat": 1,
   "rows": 300000,
   "latency_ms": [
-   12.792,
-   51.78524999999994,
-   186.2410700000001
+   23.373,
+   1298.7720499999998,
+   2530.5653800000005
   ],
-  "last_p95_ms": 49.009049999999995,
-  "max_waiting": 782,
+  "last_p95_ms": 83.81219999999998,
+  "max_waiting": 5091,
   "max_ready": 4,
   "generator": [
    "sent 300000 and 0 bad, delivered 300000, failed 0, rate 4999.5 per second",
-   "behind schedule: p50 0.09 ms, p99 1.26 ms, max 110.90 ms"
+   "behind schedule: p50 0.09 ms, p99 24.60 ms, max 142.86 ms"
+  ]
+ },
+ {
+  "level": "2x",
+  "rate": 5000,
+  "mode": "autoscaled",
+  "repeat": 1,
+  "rows": 300000,
+  "latency_ms": [
+   144.375,
+   7121.975699999997,
+   8513.057130000005
+  ],
+  "last_p95_ms": 46.41974999999993,
+  "max_waiting": 40440,
+  "max_ready": 8,
+  "generator": [
+   "sent 300000 and 0 bad, delivered 300000, failed 0, rate 4999.6 per second",
+   "behind schedule: p50 0.09 ms, p99 2.31 ms, max 68.61 ms"
+  ]
+ },
+ {
+  "level": "low",
+  "rate": 500,
+  "mode": "fixed",
+  "repeat": 2,
+  "rows": 30000,
+  "latency_ms": [
+   15.1265,
+   19.114,
+   366.9202399999761
+  ],
+  "last_p95_ms": 140.062,
+  "max_waiting": 398,
+  "max_ready": 4,
+  "generator": [
+   "sent 30000 and 0 bad, delivered 30000, failed 0, rate 499.9 per second",
+   "behind schedule: p50 0.11 ms, p99 12.91 ms, max 265.77 ms"
+  ]
+ },
+ {
+  "level": "low",
+  "rate": 500,
+  "mode": "autoscaled",
+  "repeat": 2,
+  "rows": 30000,
+  "latency_ms": [
+   12.796,
+   18.94,
+   21.81612999999998
+  ],
+  "last_p95_ms": 18.880049999999997,
+  "max_waiting": 31,
+  "max_ready": 1,
+  "generator": [
+   "sent 30000 and 0 bad, delivered 30000, failed 0, rate 500.0 per second",
+   "behind schedule: p50 0.12 ms, p99 0.43 ms, max 30.76 ms"
+  ]
+ },
+ {
+  "level": "target",
+  "rate": 2500,
+  "mode": "fixed",
+  "repeat": 2,
+  "rows": 150000,
+  "latency_ms": [
+   13.372499999999999,
+   25.062,
+   245.00807000000472
+  ],
+  "last_p95_ms": 23.010099999999998,
+  "max_waiting": 1293,
+  "max_ready": 4,
+  "generator": [
+   "sent 150000 and 0 bad, delivered 150000, failed 0, rate 2499.8 per second",
+   "behind schedule: p50 0.09 ms, p99 4.16 ms, max 135.06 ms"
+  ]
+ },
+ {
+  "level": "target",
+  "rate": 2500,
+  "mode": "autoscaled",
+  "repeat": 2,
+  "rows": 150000,
+  "latency_ms": [
+   14.879,
+   61.825,
+   1033.2158500000016
+  ],
+  "last_p95_ms": 22.383,
+  "max_waiting": 2558,
+  "max_ready": 4,
+  "generator": [
+   "sent 150000 and 0 bad, delivered 150000, failed 0, rate 2499.9 per second",
+   "behind schedule: p50 0.09 ms, p99 0.61 ms, max 34.19 ms"
+  ]
+ },
+ {
+  "level": "2x",
+  "rate": 5000,
+  "mode": "fixed",
+  "repeat": 2,
+  "rows": 300000,
+  "latency_ms": [
+   18.184,
+   96.256,
+   273.0321200000001
+  ],
+  "last_p95_ms": 182.07499999999996,
+  "max_waiting": 1675,
+  "max_ready": 4,
+  "generator": [
+   "sent 300000 and 0 bad, delivered 300000, failed 0, rate 4999.6 per second",
+   "behind schedule: p50 0.09 ms, p99 2.96 ms, max 52.59 ms"
   ]
  },
  {
@@ -215,16 +215,16 @@
   "repeat": 2,
   "rows": 300000,
   "latency_ms": [
-   127.0295,
-   6329.2601,
-   7892.45708
+   2780.8720000000003,
+   9179.0063,
+   11181.681300000004
   ],
-  "last_p95_ms": 23.078,
-  "max_waiting": 33948,
+  "last_p95_ms": 4921.51,
+  "max_waiting": 48365,
   "max_ready": 8,
   "generator": [
-   "sent 300000 and 0 bad, delivered 300000, failed 0, rate 4999.7 per second",
-   "behind schedule: p50 0.09 ms, p99 128.94 ms, max 362.52 ms"
+   "sent 300000 and 0 bad, delivered 300000, failed 0, rate 4999.0 per second",
+   "behind schedule: p50 0.09 ms, p99 32.12 ms, max 152.75 ms"
   ]
  },
  {
@@ -234,16 +234,16 @@
   "repeat": 3,
   "rows": 30000,
   "latency_ms": [
-   14.749,
-   17.707,
-   18.85501
+   14.979,
+   17.978,
+   21.025
   ],
-  "last_p95_ms": 17.607,
-  "max_waiting": 31,
+  "last_p95_ms": 17.988049999999998,
+  "max_waiting": 82,
   "max_ready": 4,
   "generator": [
    "sent 30000 and 0 bad, delivered 30000, failed 0, rate 500.0 per second",
-   "behind schedule: p50 0.16 ms, p99 0.47 ms, max 43.10 ms"
+   "behind schedule: p50 0.09 ms, p99 0.43 ms, max 94.11 ms"
   ]
  },
  {
@@ -253,16 +253,16 @@
   "repeat": 3,
   "rows": 30000,
   "latency_ms": [
-   12.4385,
-   18.30305,
-   19.89
+   12.908,
+   19.925,
+   35.22271999999956
   ],
-  "last_p95_ms": 18.45,
-  "max_waiting": 31,
+  "last_p95_ms": 19.49,
+  "max_waiting": 116,
   "max_ready": 1,
   "generator": [
    "sent 30000 and 0 bad, delivered 30000, failed 0, rate 500.0 per second",
-   "behind schedule: p50 0.18 ms, p99 0.79 ms, max 42.29 ms"
+   "behind schedule: p50 0.11 ms, p99 0.86 ms, max 184.22 ms"
   ]
  },
  {
@@ -272,16 +272,16 @@
   "repeat": 3,
   "rows": 150000,
   "latency_ms": [
-   11.415,
-   17.49804999999999,
-   20.569070000000064
+   13.207,
+   22.339,
+   39.115040000000036
   ],
-  "last_p95_ms": 17.873,
-  "max_waiting": 342,
+  "last_p95_ms": 21.801049999999996,
+  "max_waiting": 318,
   "max_ready": 4,
   "generator": [
    "sent 150000 and 0 bad, delivered 150000, failed 0, rate 2499.9 per second",
-   "behind schedule: p50 0.14 ms, p99 0.52 ms, max 37.19 ms"
+   "behind schedule: p50 0.09 ms, p99 0.74 ms, max 76.03 ms"
   ]
  },
  {
@@ -291,282 +291,54 @@
   "repeat": 3,
   "rows": 150000,
   "latency_ms": [
-   12.771,
-   45.50819999999995,
-   656.7439700000037
+   15.35,
+   96.32864999999985,
+   550.6656900000006
   ],
-  "last_p95_ms": 17.862049999999996,
-  "max_waiting": 2485,
-  "max_ready": 5,
-  "generator": [
-   "sent 150000 and 0 bad, delivered 150000, failed 0, rate 2499.9 per second",
-   "behind schedule: p50 0.15 ms, p99 0.54 ms, max 48.37 ms"
-  ]
- },
- {
-  "level": "2x",
-  "rate": 5000,
-  "mode": "fixed",
-  "repeat": 3,
-  "rows": 300000,
-  "latency_ms": [
-   13.794,
-   1283.0918999999978,
-   2304.904190000001
-  ],
-  "last_p95_ms": 51.111,
-  "max_waiting": 10001,
+  "last_p95_ms": 24.947049999999997,
+  "max_waiting": 2624,
   "max_ready": 4,
-  "generator": [
-   "sent 300000 and 0 bad, delivered 300000, failed 0, rate 4999.6 per second",
-   "behind schedule: p50 0.10 ms, p99 86.43 ms, max 201.22 ms"
-  ]
- },
- {
-  "level": "2x",
-  "rate": 5000,
-  "mode": "autoscaled",
-  "repeat": 3,
-  "rows": 300000,
-  "latency_ms": [
-   24.2955,
-   6223.8592,
-   7594.119940000003
-  ],
-  "last_p95_ms": 22.413099999999993,
-  "max_waiting": 37064,
-  "max_ready": 8,
-  "generator": [
-   "sent 300000 and 0 bad, delivered 300000, failed 0, rate 4999.9 per second",
-   "behind schedule: p50 0.09 ms, p99 3.63 ms, max 125.21 ms"
-  ]
- },
- {
-  "level": "low",
-  "rate": 500,
-  "mode": "fixed",
-  "repeat": 4,
-  "rows": 30000,
-  "latency_ms": [
-   14.7355,
-   17.701,
-   18.53204999999999
-  ],
-  "last_p95_ms": 17.590049999999998,
-  "max_waiting": 37,
-  "max_ready": 4,
-  "generator": [
-   "sent 30000 and 0 bad, delivered 30000, failed 0, rate 500.0 per second",
-   "behind schedule: p50 0.23 ms, p99 0.94 ms, max 54.14 ms"
-  ]
- },
- {
-  "level": "low",
-  "rate": 500,
-  "mode": "autoscaled",
-  "repeat": 4,
-  "rows": 30000,
-  "latency_ms": [
-   12.393,
-   18.372,
-   19.712029999999995
-  ],
-  "last_p95_ms": 18.283,
-  "max_waiting": 33,
-  "max_ready": 1,
-  "generator": [
-   "sent 30000 and 0 bad, delivered 30000, failed 0, rate 500.0 per second",
-   "behind schedule: p50 0.23 ms, p99 0.91 ms, max 44.73 ms"
-  ]
- },
- {
-  "level": "target",
-  "rate": 2500,
-  "mode": "fixed",
-  "repeat": 4,
-  "rows": 150000,
-  "latency_ms": [
-   11.358,
-   17.454,
-   20.991050000000048
-  ],
-  "last_p95_ms": 17.941,
-  "max_waiting": 511,
-  "max_ready": 4,
-  "generator": [
-   "sent 150000 and 0 bad, delivered 150000, failed 0, rate 2500.0 per second",
-   "behind schedule: p50 0.15 ms, p99 0.49 ms, max 40.80 ms"
-  ]
- },
- {
-  "level": "target",
-  "rate": 2500,
-  "mode": "autoscaled",
-  "repeat": 4,
-  "rows": 150000,
-  "latency_ms": [
-   12.427,
-   62.491399999999906,
-   536.4947900000017
-  ],
-  "last_p95_ms": 17.565,
-  "max_waiting": 2532,
-  "max_ready": 4,
-  "generator": [
-   "sent 150000 and 0 bad, delivered 150000, failed 0, rate 2499.9 per second",
-   "behind schedule: p50 0.15 ms, p99 0.49 ms, max 45.04 ms"
-  ]
- },
- {
-  "level": "2x",
-  "rate": 5000,
-  "mode": "fixed",
-  "repeat": 4,
-  "rows": 300000,
-  "latency_ms": [
-   11.709,
-   19.261,
-   71.23103000000002
-  ],
-  "last_p95_ms": 18.286,
-  "max_waiting": 970,
-  "max_ready": 4,
-  "generator": [
-   "sent 300000 and 0 bad, delivered 300000, failed 0, rate 4999.9 per second",
-   "behind schedule: p50 0.11 ms, p99 0.75 ms, max 37.12 ms"
-  ]
- },
- {
-  "level": "2x",
-  "rate": 5000,
-  "mode": "autoscaled",
-  "repeat": 4,
-  "rows": 300000,
-  "latency_ms": [
-   17.738,
-   5631.0873,
-   7174.137050000002
-  ],
-  "last_p95_ms": 19.997,
-  "max_waiting": 32302,
-  "max_ready": 8,
-  "generator": [
-   "sent 300000 and 0 bad, delivered 300000, failed 0, rate 4999.9 per second",
-   "behind schedule: p50 0.11 ms, p99 1.34 ms, max 47.41 ms"
-  ]
- },
- {
-  "level": "low",
-  "rate": 500,
-  "mode": "fixed",
-  "repeat": 5,
-  "rows": 30000,
-  "latency_ms": [
-   14.795,
-   17.667,
-   18.536029999999997
-  ],
-  "last_p95_ms": 17.697,
-  "max_waiting": 26,
-  "max_ready": 4,
-  "generator": [
-   "sent 30000 and 0 bad, delivered 30000, failed 0, rate 500.0 per second",
-   "behind schedule: p50 0.12 ms, p99 0.58 ms, max 30.73 ms"
-  ]
- },
- {
-  "level": "low",
-  "rate": 500,
-  "mode": "autoscaled",
-  "repeat": 5,
-  "rows": 30000,
-  "latency_ms": [
-   12.2085,
-   18.22805,
-   20.08701
-  ],
-  "last_p95_ms": 18.291299999999996,
-  "max_waiting": 106,
-  "max_ready": 1,
-  "generator": [
-   "sent 30000 and 0 bad, delivered 30000, failed 0, rate 500.0 per second",
-   "behind schedule: p50 0.17 ms, p99 0.76 ms, max 48.41 ms"
-  ]
- },
- {
-  "level": "target",
-  "rate": 2500,
-  "mode": "fixed",
-  "repeat": 5,
-  "rows": 150000,
-  "latency_ms": [
-   11.3865,
-   17.509,
-   22.95428000000026
-  ],
-  "last_p95_ms": 17.872,
-  "max_waiting": 478,
-  "max_ready": 4,
-  "generator": [
-   "sent 150000 and 0 bad, delivered 150000, failed 0, rate 2500.0 per second",
-   "behind schedule: p50 0.15 ms, p99 0.45 ms, max 34.93 ms"
-  ]
- },
- {
-  "level": "target",
-  "rate": 2500,
-  "mode": "autoscaled",
-  "repeat": 5,
-  "rows": 150000,
-  "latency_ms": [
-   13.691,
-   681.1112999999988,
-   1741.7245000000023
-  ],
-  "last_p95_ms": 1604.0456499999996,
-  "max_waiting": 2876,
-  "max_ready": 5,
   "generator": [
    "sent 150000 and 0 bad, delivered 150000, failed 0, rate 2499.8 per second",
-   "behind schedule: p50 0.14 ms, p99 130.84 ms, max 296.43 ms"
+   "behind schedule: p50 0.09 ms, p99 1.32 ms, max 48.12 ms"
   ]
  },
  {
   "level": "2x",
   "rate": 5000,
   "mode": "fixed",
-  "repeat": 5,
+  "repeat": 3,
   "rows": 300000,
   "latency_ms": [
-   12.247,
-   29.199449999999896,
-   122.06635000000033
+   18.563,
+   208.19319999999996,
+   448.80108000000007
   ],
-  "last_p95_ms": 24.183,
-  "max_waiting": 610,
+  "last_p95_ms": 258.57,
+  "max_waiting": 1980,
   "max_ready": 4,
   "generator": [
-   "sent 300000 and 0 bad, delivered 300000, failed 0, rate 4999.8 per second",
-   "behind schedule: p50 0.09 ms, p99 0.98 ms, max 44.44 ms"
+   "sent 300000 and 0 bad, delivered 300000, failed 0, rate 4999.4 per second",
+   "behind schedule: p50 0.08 ms, p99 7.04 ms, max 95.96 ms"
   ]
  },
  {
   "level": "2x",
   "rate": 5000,
   "mode": "autoscaled",
-  "repeat": 5,
+  "repeat": 3,
   "rows": 300000,
   "latency_ms": [
-   17.679499999999997,
-   5778.34015,
-   7166.9750000000095
+   267.5145,
+   7364.4531,
+   8887.62444
   ],
-  "last_p95_ms": 18.67919999999998,
-  "max_waiting": 35038,
+  "last_p95_ms": 41.517,
+  "max_waiting": 42438,
   "max_ready": 8,
   "generator": [
-   "sent 300000 and 0 bad, delivered 300000, failed 0, rate 4999.8 per second",
-   "behind schedule: p50 0.09 ms, p99 1.00 ms, max 56.86 ms"
+   "sent 300000 and 0 bad, delivered 300000, failed 0, rate 4999.4 per second",
+   "behind schedule: p50 0.09 ms, p99 10.25 ms, max 203.60 ms"
   ]
  }
 ]
