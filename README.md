@@ -70,6 +70,7 @@ If you already have the file, use `make data RAW=path/to/train_transaction.csv`.
 - The results come from one laptop running everything, including the generator. This is not production traffic.
 - There is one broker, so its disk is a single point of failure.
 - When traffic jumps, latency reaches seconds until new scorers are ready, about 25 seconds in the recorded run.
+- Removing scorers costs latency too. Each time, partitions move, and p95 can pass a second for a few seconds, even at low traffic.
 - The dataset has no card number. The card key joins six card and address fields, so different cards can share a history.
 - The rolling features do not make the model more accurate on this dataset. They are there to show streaming state.
 - The model leaves out SentryNet's graph features, which cannot be computed live. SentryNet catches 45.7% of fraud at the same review rate.
