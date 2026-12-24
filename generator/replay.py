@@ -11,24 +11,30 @@ from events import RAW_FIELDS, build_event
 READ_COLUMNS = ["TransactionID", "TransactionDT", *RAW_FIELDS]
 
 
-def replay_events(path: Path, run_id: str, count: int | None = None) -> Iterator[dict]:
+def replay_events(path: Path, run_id: str, count: int | None = None, start: int = 0) -> Iterator[dict]:
     """Yield events in time order. With a count, stop there, looping the file if it is shorter.
 
     Each loop shifts event times past the end of the previous one, so time never goes backwards.
+    start skips that many transactions, in the first loop only.
     """
     file = pq.ParquetFile(path)
     if file.metadata.num_rows == 0:
         raise ValueError(f"{path} has no transactions")
+    if start >= file.metadata.num_rows:
+        raise ValueError(f"{path} has only {file.metadata.num_rows} transactions")
     sequence, loop, shift = 0, 0, 0
     while True:
         first = last = None
         # Small batches: converting a big one would stall the send schedule.
         for batch in file.iter_batches(batch_size=250, columns=READ_COLUMNS):
-            for row in batch.to_pylist():
+            if first is None:
+                first = batch["TransactionDT"][0].as_py()
+            skip = min(start, len(batch))
+            start -= skip
+            for row in batch.slice(skip).to_pylist():
                 if count is not None and sequence >= count:
                     return
                 last = row["TransactionDT"]
-                first = last if first is None else first
                 yield build_event(row, source_id=row["TransactionID"], run_id=run_id, sequence=sequence,
                                   event_time=last + shift, loop=loop)
                 sequence += 1

@@ -1,0 +1,76 @@
+# Compares recent scores and features with the model's reference period.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: drift
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: drift
+  template:
+    metadata:
+      labels:
+        app: drift
+      annotations:
+        prometheus.io/path: /metrics
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: drift
+          image: streaming-fraud:dev
+          imagePullPolicy: Never  # built here and loaded into kind
+          command: [python, -m, drift]
+          envFrom:
+            - configMapRef:
+                name: settings
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: password
+            - name: POSTGRES_URL
+              value: postgresql://fraud:$(POSTGRES_PASSWORD)@postgres:5432/fraud
+          ports:
+            - name: health
+              containerPort: 8080
+          # Ready: it has read the scores once, and Postgres answers.
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: health
+            periodSeconds: 5
+            timeoutSeconds: 5
+          # Live: the loop is moving. Dependencies are left out on purpose.
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: model
+              mountPath: /model
+      volumes:
+        - name: model
+          configMap:
+            name: model

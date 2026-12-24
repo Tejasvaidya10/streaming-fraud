@@ -9,6 +9,7 @@ Everything runs on a local [kind](https://kind.sigs.k8s.io) cluster named `strea
 | `make load MODEL=ieee-cis RATE=500 COUNT=5000` | Sends a run from inside the cluster and checks it |
 | `make load-test` | Runs the load tests and draws the scaling chart, about 35 minutes. Deletes the scores, card histories and messages in the cluster |
 | `make failure-test` | Breaks each part under load and checks that nothing is lost, see [failure-tests.md](failure-tests.md) |
+| `make drift-test` | Checks that the drift alert fires when it should, see [drift.md](drift.md) |
 | `make dashboard` | Opens Grafana and Prometheus on this machine, see [monitoring.md](monitoring.md) |
 | `make status` | Lists the pods and jobs |
 | `make undeploy` | Deletes the cluster and all its data |
@@ -22,6 +23,7 @@ Everything runs on a local [kind](https://kind.sigs.k8s.io) cluster named `strea
 | Postgres | StatefulSet with a volume | 512 MiB |
 | Scorer | Deployment | 512 MiB |
 | Writer | Deployment | 256 MiB |
+| Drift check | Deployment | 256 MiB |
 | Prometheus, Grafana | Deployments | 512 MiB each |
 | Broker setup, and each generator run | Job | 256 and 512 MiB |
 

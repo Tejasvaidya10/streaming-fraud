@@ -6,12 +6,14 @@ import threading
 import uuid
 from pathlib import Path
 
+import numpy as np
 import psycopg
 import pytest
 import redis
 from confluent_kafka import KafkaException, Producer
 from confluent_kafka.admin import AdminClient, NewTopic
 
+from drift.__main__ import recent
 from events import encode
 from features import RedisHistory
 from generator.prepare import prepare
@@ -120,8 +122,12 @@ def test_twice_through_gives_the_same_scores_and_no_extra_rows(prepared, topics,
     with psycopg.connect(POSTGRES_URL) as connection:
         rows = connection.execute(
             "SELECT transaction_id, score, features FROM scores WHERE run_id = %s", [run_id]).fetchall()
+        latest = recent(connection, ["score", "C1", "D2"], scorer._model.version, 100)
     assert len(rows) == 400
     assert all((score, features) == by_id[i][0] for i, score, features in rows)
+    assert latest.shape == (100, 3)
+    known = {(s, f["C1"], f["D2"]) for _, s, f in rows}
+    assert {tuple(None if np.isnan(v) else v for v in row) for row in latest} <= known
 
 
 def test_a_failed_batch_is_not_committed(topics):

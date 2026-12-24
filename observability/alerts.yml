@@ -27,3 +27,12 @@ groups:
           severity: warning
         annotations:
           summary: "Bad events are arriving. Reasons are in the headers on transactions.dlq"
+
+      # Over a whole test period of normal traffic, no input went above 0.112. See docs/drift.md.
+      - alert: Drift
+        expr: fraud_drift_psi > 0.2
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.input }} no longer looks like the reference period: PSI {{ $value | humanize }}"

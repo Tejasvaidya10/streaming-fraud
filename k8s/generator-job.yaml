@@ -24,7 +24,7 @@ spec:
           image: streaming-fraud:dev
           imagePullPolicy: Never
           command: [python, -m, generator]
-          args: [--brokers, "redpanda:9092", --input, /data/INPUT, --rate, "RATE", --count, "COUNT", --bad, "BAD", --run-id, "RUN_ID"]
+          args: [--brokers, "redpanda:9092", --input, /data/INPUT, --rate, "RATE", --count, "COUNT", --bad, "BAD", --start, "START", --drift-amount, "DRIFT_AMOUNT", --drift-after, "DRIFT_AFTER", --run-id, "RUN_ID"]
           resources:
             requests:
               cpu: 250m

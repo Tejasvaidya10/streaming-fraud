@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 from confluent_kafka import Producer
 
-from events import TOPIC, encode
+from events import AMOUNT, TOPIC, encode
 from generator.bad import break_event
 from generator.replay import pace, replay_events
 
@@ -23,6 +23,9 @@ def main() -> int:
     parser.add_argument("--rate", type=float, default=100, help="events per second")
     parser.add_argument("--count", type=int, help="events to send (default: the whole file, once)")
     parser.add_argument("--bad", type=int, default=0, help="broken events to mix in, on top of --count")
+    parser.add_argument("--start", type=int, default=0, help="transactions to skip first")
+    parser.add_argument("--drift-amount", type=float, default=1, help="multiply amounts by this, to cause drift")
+    parser.add_argument("--drift-after", type=int, default=0, help="events to send before the amounts change")
     parser.add_argument("--run-id", default=datetime.now(UTC).strftime("%Y%m%dT%H%M%S"))
     parser.add_argument("--brokers", default="127.0.0.1:19092")
     args = parser.parse_args()
@@ -60,6 +63,8 @@ def main() -> int:
 
     def send(event: dict) -> None:
         nonlocal bad_sent
+        if event["sequence"] >= args.drift_after and event["raw"][AMOUNT] is not None:
+            event["raw"][AMOUNT] *= args.drift_amount
         event["sent_at_us"] = time.time_ns() // 1000
         produce(event, encode(event))
         if bad_sent < args.bad and event["sequence"] % bad_every == 0:
@@ -67,7 +72,7 @@ def main() -> int:
             bad_sent += 1
 
     print(f"run {args.run_id}: sending at {args.rate:g} events per second", flush=True)
-    late, seconds = pace(replay_events(args.input, args.run_id, args.count), args.rate, send)
+    late, seconds = pace(replay_events(args.input, args.run_id, args.count, args.start), args.rate, send)
     unsent = producer.flush(60)
     late_ms = np.array(late) * 1000
     print(f"sent {len(late)} and {bad_sent} bad, delivered {delivered}, failed {failed + unsent}, "

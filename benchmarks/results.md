@@ -61,6 +61,10 @@ Each scorer is limited to **0.2 CPU**, low on purpose so that one is not enough.
 
 `make load-test` repeats all of this. The raw numbers are in [load_runs.json](load_runs.json) and [trace.json](trace.json).
 
+## Drift
+
+The alert fired within 45 seconds of amounts rising by 10%, 25% or 50%, and stayed quiet over 200,162 normal transactions. See [drift.md](../docs/drift.md).
+
 ## Failure tests
 
 No transaction was lost or stored twice when a scorer, the broker, Redis or Postgres failed under load. See [failure-tests.md](../docs/failure-tests.md).

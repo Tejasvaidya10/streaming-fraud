@@ -16,6 +16,7 @@
 | Dead letters | `fraud_dead_letters_total` | scorer |
 | Ready replicas | `fraud_service_ready` | scorer, writer |
 | Rows written, counting repeats | `fraud_rows_written_total` | writer |
+| Drift, per input | `fraud_drift_psi`, `fraud_drift_ks` | drift |
 | Consumer lag | `redpanda_kafka_consumer_group_lag_sum` | broker |
 
 End-to-end latency runs from the moment the generator sends an event to the moment the broker has confirmed its score. Lag comes from the broker, so it is still reported when every scorer is down.
@@ -31,6 +32,7 @@ End-to-end latency runs from the moment the generator sends an event to the mome
 | `HighConsumerLag` | The scorer or writer is over 2,000 messages behind for 15 seconds |
 | `LatencyAboveTarget` | p95 latency over the last minute stays above 50 ms for 30 seconds |
 | `DeadLetters` | Any bad event arrived in the last 5 minutes |
+| `Drift` | An input's PSI stays above 0.2 for 30 seconds, see [drift.md](drift.md) |
 
 Alerts show in Grafana and Prometheus. They are not sent anywhere, because there is nobody on call for a local cluster.
 

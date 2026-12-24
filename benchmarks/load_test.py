@@ -67,10 +67,12 @@ def wait_until(check, what: str, seconds: float) -> None:
         time.sleep(1)
 
 
-def start_generator(run: str, rate: int, count: int, bad: int = 0) -> None:
+def start_generator(run: str, rate: int, count: int, bad: int = 0, start: int = 0,
+                    drift_amount: float = 1, drift_after: int = 0) -> None:
     job = (HERE.parent / "k8s" / "generator-job.yaml").read_text()
     for name, value in {"RUN_ID": run, "INPUT": "transactions.parquet", "RATE": rate,
-                        "COUNT": count, "BAD": bad}.items():
+                        "COUNT": count, "BAD": bad,
+                        "START": start, "DRIFT_AMOUNT": drift_amount, "DRIFT_AFTER": drift_after}.items():
         job = job.replace(name, str(value))
     kube("delete", "job", f"generator-{run}", "--ignore-not-found")
     kube("apply", "-f", "-", stdin=job)

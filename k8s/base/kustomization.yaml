@@ -10,6 +10,7 @@ resources:
   - scorer.yaml
   - autoscaling.yaml
   - writer.yaml
+  - drift.yaml
 configMapGenerator:
   - name: setup-broker
     files:

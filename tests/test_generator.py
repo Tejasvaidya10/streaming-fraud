@@ -52,6 +52,18 @@ class FakeTime:
         self.now += seconds
 
 
+def test_start_skips_transactions_once(prepared):
+    whole = list(replay_events(prepared, "r"))
+    events = list(replay_events(prepared, "r", count=len(whole) + 10, start=300))
+    assert [e["sequence"] for e in events] == list(range(len(whole) + 10))
+    assert [e["raw"] for e in events[:700]] == [e["raw"] for e in whole[300:]]
+    assert events[700]["raw"] == whole[0]["raw"]  # the next loop is the whole file
+    times = [e["event_time"] for e in events]
+    assert times == sorted(times)
+    with pytest.raises(ValueError, match="has only"):
+        next(replay_events(prepared, "r", start=len(whole)))
+
+
 def test_pace_sends_on_schedule():
     t, sent = FakeTime(), []
     late, _ = pace(range(5), 10, lambda _: sent.append(t.now), t.clock, t.sleep)

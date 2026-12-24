@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS scores (
     written_at      timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS scores_run ON scores (run_id, sequence);
+CREATE INDEX IF NOT EXISTS scores_recent ON scores (written_at DESC);
 """
 COLUMNS = ("transaction_id", "run_id", "sequence", "card_key", "event_time", "sent_at_us", "scored_at_us",
            "published_at_us", "score", "flagged", "model_version", "features")

@@ -5,8 +5,9 @@
 Writes to --out:
   model.ubj          XGBoost model, trained on the first 70% of the time range
   model.json         feature order, review threshold, metrics and versions
-  reference.parquet  features and scores for the drift job: the last 20% of the
-                     training rows, scored by a model that never saw them
+  reference.parquet  the last 20% of the training rows, scored by a model that
+                     never saw them: what normal looks like for the drift check
+  drift.json         a small summary of it, which the drift service reads
   test_scores.parquet  test-period scores, for comparing models
 """
 
@@ -19,6 +20,7 @@ import numpy as np
 import pandas as pd
 import xgboost as xgb
 
+from drift.profile import WATCHED, profile
 from features import FEATURES
 from training.dataset import build_table, time_split
 from training.evaluate import REVIEW_RATE, evaluate
@@ -54,7 +56,10 @@ def train(transactions: Path, out: Path) -> dict:
 
     out.mkdir(parents=True, exist_ok=True)
     model.save_model(out / "model.ubj")
-    reference[list(FEATURES)].assign(score=reference_scores).to_parquet(out / "reference.parquet", index=False)
+    reference = reference[list(FEATURES)].assign(score=reference_scores)
+    reference.to_parquet(out / "reference.parquet", index=False)
+    profiles = {name: profile(reference[name].to_numpy(dtype=float)) for name in WATCHED}
+    (out / "drift.json").write_text(json.dumps(profiles) + "\n")
     test[["TransactionID", "isFraud"]].assign(score=test_scores).to_parquet(out / "test_scores.parquet", index=False)
     info = {
         "model_version": hashlib.sha256((out / "model.ubj").read_bytes()).hexdigest()[:12],

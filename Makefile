@@ -1,6 +1,9 @@
 RATE ?= 100
 COUNT ?= 3000
 BAD ?= 0
+START ?= 0
+DRIFT_AMOUNT ?= 1
+DRIFT_AFTER ?= 0
 TIMEOUT ?= 60
 RAW ?= data/raw/train_transaction.csv
 INPUT ?= data/transactions.parquet
@@ -10,7 +13,7 @@ RUN_ID := $(RUN_ID)
 SENTRYNET ?= ../SentryNet
 
 .PHONY: up down test data sample generate check-run train compare scorer writer check-scores clear-history \
-	demo deploy load load-test failure-test status dashboard undeploy
+	demo deploy load load-test failure-test drift-test status dashboard undeploy
 
 up:            ## start the broker, Redis and Postgres, and create the topics
 	docker compose up -d --wait redpanda redis postgres
@@ -69,7 +72,8 @@ deploy:        ## create or update the cluster
 	MODEL=$(MODEL) ./scripts/deploy.sh
 
 load:          ## send COUNT events at RATE per second inside the cluster, and check the rows. BAD adds broken ones
-	INPUT=$(FILE) RATE=$(RATE) COUNT=$(COUNT) BAD=$(BAD) RUN_ID=$(shell echo $(RUN_ID) | tr A-Z a-z) TIMEOUT=$(TIMEOUT) ./scripts/load.sh
+	INPUT=$(FILE) RATE=$(RATE) COUNT=$(COUNT) BAD=$(BAD) START=$(START) DRIFT_AMOUNT=$(DRIFT_AMOUNT) \
+		DRIFT_AFTER=$(DRIFT_AFTER) RUN_ID=$(shell echo $(RUN_ID) | tr A-Z a-z) TIMEOUT=$(TIMEOUT) ./scripts/load.sh
 
 load-test:     ## run the load tests (about 35 minutes) and draw the chart. Clears the cluster's scores and histories
 	rm -f benchmarks/load_runs.json
@@ -79,6 +83,9 @@ load-test:     ## run the load tests (about 35 minutes) and draw the chart. Clea
 
 failure-test:  ## break each part under load, 3 times each, and check nothing is lost (about 25 minutes)
 	uv run python -m benchmarks.failure_test
+
+drift-test:    ## check that the drift alert fires on changed amounts and not on normal traffic (about 12 minutes)
+	uv run python -m benchmarks.drift_test
 
 status:
 	kubectl --context kind-streaming-fraud -n fraud get pods,jobs
