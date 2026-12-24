@@ -2,6 +2,7 @@
 
 import json
 import threading
+from collections.abc import Callable
 
 import psycopg
 from confluent_kafka import Message
@@ -35,10 +36,17 @@ UPSERT = (
 )
 
 
+def ping(url: str) -> None:
+    """For the readiness check, on its own connection because the check runs in another thread."""
+    with psycopg.connect(url, connect_timeout=2) as connection:
+        connection.execute("SELECT 1")
+
+
 class ScoreStore:
-    def __init__(self, url: str, stop: threading.Event):
+    def __init__(self, url: str, stop: threading.Event, beat: Callable[[], None] = lambda: None):
         self._url = url
         self._stop = stop
+        self._beat = beat
         self._connection: psycopg.Connection | None = None
 
     def handle(self, messages: list[Message]) -> None:
@@ -46,7 +54,7 @@ class ScoreStore:
         rows = [json.loads(m.value()) for m in messages]
         for row in rows:
             row["features"] = Jsonb(row["features"])
-        retry(lambda: self._write(rows), (psycopg.OperationalError,), "Postgres", self._stop)
+        retry(lambda: self._write(rows), (psycopg.OperationalError,), "Postgres", self._stop, self._beat)
 
     def _write(self, rows: list[dict]) -> None:
         if self._connection is None or self._connection.closed:

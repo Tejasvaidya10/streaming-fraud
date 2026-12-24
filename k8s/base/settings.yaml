@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settings
+data:
+  BROKERS: redpanda:9092
+  REDIS_URL: redis://redis:6379/0
+  MODEL_DIR: /model
+  HEALTH_PORT: "8080"

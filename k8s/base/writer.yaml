@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: writer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: writer
+  template:
+    metadata:
+      labels:
+        app: writer
+    spec:
+      enableServiceLinks: false
+      # On SIGTERM the writer finishes its batch, commits and leaves the consumer group.
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: writer
+          image: streaming-fraud:dev
+          imagePullPolicy: Never  # built here and loaded into kind
+          command: [python, -m, writer]
+          envFrom:
+            - configMapRef:
+                name: settings
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: password
+            - name: POSTGRES_URL
+              value: postgresql://fraud:$(POSTGRES_PASSWORD)@postgres:5432/fraud
+          ports:
+            - name: health
+              containerPort: 8080
+          # Ready: partitions are assigned, and the broker and Postgres answer.
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: health
+            periodSeconds: 5
+            timeoutSeconds: 5
+          # Live: the loop is moving. Dependencies are left out on purpose.
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 96Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]

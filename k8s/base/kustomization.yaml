@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: fraud
+resources:
+  - namespace.yaml
+  - redpanda.yaml
+  - redis.yaml
+  - postgres.yaml
+  - settings.yaml
+  - scorer.yaml
+  - writer.yaml
+configMapGenerator:
+  - name: create-topics
+    files:
+      - create-topics.sh
+generatorOptions:
+  disableNameSuffixHash: true
+# Not here: the "postgres" Secret and the "model" ConfigMap. scripts/deploy.sh makes them.

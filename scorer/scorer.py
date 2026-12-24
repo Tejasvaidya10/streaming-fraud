@@ -3,6 +3,7 @@
 import json
 import math
 import time
+from collections.abc import Callable
 
 from confluent_kafka import KafkaException, Message, Producer
 
@@ -29,12 +30,14 @@ def score_message(event: dict, features: list[float], score: float, model: Model
 
 
 class Scorer:
-    def __init__(self, model: Model, history, producer: Producer, scores_topic: str, dead_letter_topic: str):
+    def __init__(self, model: Model, history, producer: Producer, scores_topic: str, dead_letter_topic: str,
+                 beat: Callable[[], None] = lambda: None):
         self._model = model
         self._history = history
         self._producer = producer
         self._scores_topic = scores_topic
         self._dead_letter_topic = dead_letter_topic
+        self._beat = beat
         self._errors: list = []
 
     def handle(self, messages: list[Message]) -> None:
@@ -53,7 +56,8 @@ class Scorer:
             for event, row, score in zip(events, rows, self._model.score(rows)):
                 body = json.dumps(score_message(event, row, score, self._model), separators=(",", ":"))
                 self._produce(self._scores_topic, event["card_key"], body)
-        self._producer.flush()
+        while self._producer.flush(1):  # the client gives up on a message after 5 minutes
+            self._beat()
         if self._errors:
             raise KafkaException(self._errors[0])
 

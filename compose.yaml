@@ -33,7 +33,7 @@ services:
       BROKERS: redpanda:9092
       PARTITIONS: ${PARTITIONS:-12}
     volumes:
-      - ./scripts/create-topics.sh:/create-topics.sh:ro
+      - ./k8s/base/create-topics.sh:/create-topics.sh:ro
     restart: "no"
 
   redis:

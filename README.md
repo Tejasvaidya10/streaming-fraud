@@ -2,21 +2,17 @@
 
 Scores card transactions for fraud as they arrive, on a local Kubernetes cluster, with lag-based autoscaling, failure recovery and drift monitoring.
 
-**Status:** in progress. Transactions are generated, scored and stored, with every part running locally. Kubernetes, autoscaling and monitoring are not built yet.
+**Status:** in progress. Transactions are generated, scored and stored on a local Kubernetes cluster. Autoscaling, monitoring and drift alerts are not built yet.
 
 ## Try it
 
-You need Docker, `make` and [uv](https://docs.astral.sh/uv/). This uses a small made-up sample, so no download is needed.
+You need Docker with at least 6 GB of memory, `make`, [uv](https://docs.astral.sh/uv/), [kind](https://kind.sigs.k8s.io) and `kubectl`. This uses a small made-up sample, so no dataset is needed.
 
 ```bash
-make up
-make sample
-make scorer MODEL_DIR=models/sample   # in a second terminal
-make writer                           # in a third terminal
-make check-scores INPUT=data/sample.parquet RATE=300 COUNT=1500
+make demo
 ```
 
-`check-scores` sends events at a fixed rate and checks that each one ends up as exactly one row in Postgres. `make check-run` checks only the broker: order within each card, completeness and arrival rate. `make down` stops the containers, and `make test` runs the tests, which start the containers they need.
+It creates a local cluster, deploys everything, sends 1,000 transactions, and checks that each one ends up as exactly one row in Postgres. `make undeploy` deletes the cluster.
 
 ## Real data
 
@@ -26,18 +22,22 @@ The [IEEE-CIS Fraud Detection](https://www.kaggle.com/c/ieee-fraud-detection) da
 ./scripts/download_data.sh
 make data
 make train
-make scorer        # in a second terminal
-make writer        # in a third terminal
-make check-scores RATE=500 COUNT=5000
+make deploy MODEL=ieee-cis
+make load MODEL=ieee-cis RATE=500 COUNT=5000
 ```
 
 If you already have the file, use `make data RAW=path/to/train_transaction.csv`.
+
+## Development
+
+`make up` starts only the broker, Redis and Postgres in Docker. Run `make scorer` and `make writer` in their own terminals, then `make check-scores`. `make test` runs the tests, which start the containers they need.
 
 ## Docs
 
 - [Event format and card key](docs/events.md)
 - [Features and how training and scoring stay the same](docs/features.md)
 - [Scoring, dead letters and the writer](docs/scoring.md)
+- [Kubernetes setup](docs/kubernetes.md)
 - [Results](benchmarks/results.md)
 
 Builds on the data and drift work in [SentryNet](https://github.com/Tejasvaidya10/SentryNet).

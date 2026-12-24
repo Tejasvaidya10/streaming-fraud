@@ -1,0 +1,10 @@
+*
+!pyproject.toml
+!uv.lock
+!events
+!features
+!generator
+!scorer
+!service
+!writer
+**/__pycache__

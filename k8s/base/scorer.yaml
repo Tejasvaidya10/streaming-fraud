@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scorer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: scorer
+  template:
+    metadata:
+      labels:
+        app: scorer
+    spec:
+      enableServiceLinks: false
+      # On SIGTERM the scorer finishes its batch, commits and leaves the consumer group.
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: scorer
+          image: streaming-fraud:dev
+          imagePullPolicy: Never  # built here and loaded into kind
+          command: [python, -m, scorer]
+          envFrom:
+            - configMapRef:
+                name: settings
+          ports:
+            - name: health
+              containerPort: 8080
+          # Ready: the model is loaded, partitions are assigned, and Redis and the broker answer.
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: health
+            periodSeconds: 5
+            timeoutSeconds: 5
+          # Live: the loop is moving. Dependencies are left out on purpose.
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 250m
+              memory: 192Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: model
+              mountPath: /model
+      volumes:
+        - name: model
+          configMap:
+            name: model

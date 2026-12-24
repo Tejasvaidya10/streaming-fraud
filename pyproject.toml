@@ -7,15 +7,15 @@ requires-python = ">=3.12"
 dependencies = [
     "confluent-kafka>=2.16",
     "numpy>=2.4",
-    "pandas>=3.0",
     "psycopg[binary]>=3.3.11",
     "pyarrow>=25",
     "redis>=8.2.1",
-    "scikit-learn>=1.10.0",
     "xgboost>=3.5.0",
 ]
 
 [dependency-groups]
+# Data prep and training run on the host, so the image leaves these out.
+training = ["pandas>=3.0", "scikit-learn>=1.10"]
 dev = ["pytest>=9", "ruff>=0.17"]
 
 [build-system]
@@ -31,3 +31,8 @@ pythonpath = ["."]
 
 [tool.ruff]
 line-length = 110
+
+[tool.uv]
+default-groups = ["dev", "training"]
+# XGBoost pulls in this 200 MB GPU library on Linux. Nothing here uses a GPU.
+override-dependencies = ["nvidia-nccl-cu13; sys_platform == 'never'"]

@@ -2,15 +2,19 @@
 
     uv run python -m writer
 
-Settings come from the environment: BROKERS, POSTGRES_URL, GROUP.
+Settings come from the environment: BROKERS, POSTGRES_URL, GROUP and
+HEALTH_PORT (no health server without it).
 """
 
 import logging
 import os
 
+from confluent_kafka.admin import AdminClient
+
 from events import SCORES_TOPIC
-from service.loop import make_consumer, run, stop_on_signals
-from writer.store import ScoreStore
+from service.health import Health
+from service.loop import make_consumer, run, stop_on_signals, wait_for_topic
+from writer.store import ScoreStore, ping
 
 LOCAL_POSTGRES = "postgresql://fraud:fraud_dev_only@127.0.0.1:15432/fraud"
 
@@ -20,11 +24,21 @@ log = logging.getLogger(__name__)
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     stop = stop_on_signals()
-    store = ScoreStore(os.environ.get("POSTGRES_URL", LOCAL_POSTGRES), stop)
-    consumer = make_consumer(os.environ.get("BROKERS", "127.0.0.1:19092"), os.environ.get("GROUP", "writer"))
+    brokers = os.environ.get("BROKERS", "127.0.0.1:19092")
+    admin = AdminClient({"bootstrap.servers": brokers})
+    url = os.environ.get("POSTGRES_URL", LOCAL_POSTGRES)
+    health = Health({
+        "broker": lambda: admin.list_topics(SCORES_TOPIC, timeout=2),
+        "postgres": lambda: ping(url),
+    })
+    store = ScoreStore(url, stop, health.beat)
+    if port := os.environ.get("HEALTH_PORT"):
+        health.serve(int(port))
+    wait_for_topic(brokers, SCORES_TOPIC, stop, health.beat)
     log.info("writing scores")
     try:
-        run(consumer, SCORES_TOPIC, store.handle, stop, batch_size=500)
+        consumer = make_consumer(brokers, os.environ.get("GROUP", "writer"))
+        run(consumer, SCORES_TOPIC, store.handle, stop, health.beat, batch_size=500, joined=health.joined)
     finally:
         store.close()
     log.info("stopped")

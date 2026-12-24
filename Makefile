@@ -7,7 +7,8 @@ RUN_ID ?= $(shell date -u +%Y%m%dT%H%M%S)
 RUN_ID := $(RUN_ID)
 SENTRYNET ?= ../SentryNet
 
-.PHONY: up down test data sample generate check-run train compare scorer writer check-scores clear-history
+.PHONY: up down test data sample generate check-run train compare scorer writer check-scores clear-history \
+	demo deploy load status undeploy
 
 up:            ## start the broker, Redis and Postgres, and create the topics
 	docker compose up -d --wait redpanda redis postgres
@@ -52,3 +53,24 @@ check-scores: generate  ## send a run through the scorer and writer, and check e
 
 clear-history: ## delete all card histories in Redis
 	docker compose exec redis redis-cli -n 0 flushdb
+
+# Kubernetes. MODEL is sample (made up) or ieee-cis (after make data and make train).
+MODEL ?= sample
+FILE ?= $(if $(filter sample,$(MODEL)),sample,transactions).parquet
+
+demo:          ## from nothing to scores in Postgres, on a local cluster
+	$(MAKE) sample
+	MODEL=sample ./scripts/deploy.sh
+	INPUT=sample.parquet RATE=100 COUNT=1000 ./scripts/load.sh
+
+deploy:        ## create or update the cluster
+	MODEL=$(MODEL) ./scripts/deploy.sh
+
+load:          ## send COUNT events at RATE per second inside the cluster, and check the rows
+	INPUT=$(FILE) RATE=$(RATE) COUNT=$(COUNT) RUN_ID=$(shell echo $(RUN_ID) | tr A-Z a-z) ./scripts/load.sh
+
+status:
+	kubectl --context kind-streaming-fraud -n fraud get pods,jobs
+
+undeploy:      ## delete the cluster and everything in it
+	kind delete cluster --name streaming-fraud

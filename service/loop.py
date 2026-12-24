@@ -10,6 +10,7 @@ import threading
 from collections.abc import Callable
 
 from confluent_kafka import Consumer, KafkaError, KafkaException, Message
+from confluent_kafka.admin import AdminClient
 
 log = logging.getLogger(__name__)
 
@@ -24,6 +25,17 @@ def stop_on_signals() -> threading.Event:
     return stop
 
 
+def wait_for_topic(brokers: str, topic: str, stop: threading.Event, beat: Callable[[], None]) -> None:
+    """Services may start before the broker is up or its topics exist."""
+    admin = AdminClient({"bootstrap.servers": brokers, "log_level": 0})
+
+    def look() -> None:
+        if topic not in admin.list_topics(timeout=5).topics:
+            raise LookupError(f"no topic {topic}")
+
+    retry(look, (KafkaException, LookupError), "Broker", stop, beat)
+
+
 def make_consumer(brokers: str, group: str) -> Consumer:
     return Consumer({
         "bootstrap.servers": brokers,
@@ -32,6 +44,8 @@ def make_consumer(brokers: str, group: str) -> Consumer:
         "auto.offset.reset": "earliest",
         # How long a crashed pod's partitions wait before another pod takes them over.
         "session.timeout.ms": 10000,
+        # Consumers learn of a rebalance from a heartbeat, so this bounds the pause when pods come and go.
+        "heartbeat.interval.ms": 1000,
         # Only the partitions that move are paused when a pod joins or leaves.
         "partition.assignment.strategy": "cooperative-sticky",
     })
@@ -56,12 +70,16 @@ def _next_batch(consumer: Consumer, size: int) -> list[Message]:
 
 def run(
     consumer: Consumer, topic: str, handle: Callable[[list[Message]], None], stop: threading.Event,
-    batch_size: int = 200,
+    beat: Callable[[], None] = lambda: None, batch_size: int = 200, joined: Callable[[], None] = lambda: None,
 ) -> None:
-    """Handle batches until stop is set, then leave the group. An error in handle ends the loop uncommitted."""
-    consumer.subscribe([topic])
+    """Handle batches until stop is set, then leave the group. An error in handle ends the loop uncommitted.
+
+    joined is called once the group has given this consumer its partitions.
+    """
+    consumer.subscribe([topic], on_assign=lambda *_: joined())
     try:
         while not stop.is_set():
+            beat()
             batch = _next_batch(consumer, batch_size)
             if not batch:
                 continue
@@ -75,10 +93,14 @@ def run(
         consumer.close()
 
 
-def retry(action: Callable, errors: tuple[type[Exception], ...], what: str, stop: threading.Event):
+def retry(
+    action: Callable, errors: tuple[type[Exception], ...], what: str, stop: threading.Event,
+    beat: Callable[[], None] = lambda: None,
+):
     """Repeat action until it works, so an outage pauses the service. Raises if asked to stop meanwhile."""
     delay = 0.1
     while True:
+        beat()  # waiting for something else is not being stuck
         try:
             return action()
         except errors as error:
