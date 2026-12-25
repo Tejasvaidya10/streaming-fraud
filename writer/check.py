@@ -1,4 +1,4 @@
-"""Wait for a run to reach Postgres, then check that every event has exactly one row.
+"""Wait for a run to reach Postgres, then check that every event has one row.
 
     uv run python -m writer.check --run-id RUN --count 5000
 """

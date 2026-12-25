@@ -13,7 +13,7 @@ from confluent_kafka.admin import AdminClient
 
 from events import SCORES_TOPIC
 from service.health import Health
-from service.loop import make_consumer, run, stop_on_signals, wait_for_topic
+from service.loop import CONNECTION, make_consumer, run, stop_on_signals, wait_for_topic
 from writer.store import ScoreStore, ping
 
 LOCAL_POSTGRES = "postgresql://fraud:fraud_dev_only@127.0.0.1:15432/fraud"
@@ -25,7 +25,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     stop = stop_on_signals()
     brokers = os.environ.get("BROKERS", "127.0.0.1:19092")
-    admin = AdminClient({"bootstrap.servers": brokers})
+    admin = AdminClient(CONNECTION | {"bootstrap.servers": brokers})
     url = os.environ.get("POSTGRES_URL", LOCAL_POSTGRES)
     health = Health({
         "broker": lambda: admin.list_topics(SCORES_TOPIC, timeout=2),

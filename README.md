@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/Tejasvaidya10/streaming-fraud/actions/workflows/ci.yml/badge.svg)](https://github.com/Tejasvaidya10/streaming-fraud/actions/workflows/ci.yml)
 
-A fraud check is only useful while the payment is still in progress. This project scores card transactions within milliseconds of arrival, adds scorers when traffic rises, loses nothing when a part crashes, and warns when the data drifts away from what the model was built on. It runs on a local Kubernetes cluster and replays the public IEEE-CIS transactions.
+A fraud check is only useful while the payment is still in progress. This project scores card transactions within milliseconds of arrival, adds scorers when traffic rises, and warns when the data drifts away from what the model was built on. It lost nothing in the [tested crashes](docs/failure-tests.md). It runs on a local Kubernetes cluster and replays the public IEEE-CIS transactions.
 
-[![Demo: the load rises, scorers are added, one is killed, and nothing is lost](docs/demo.jpg)](docs/demo.mp4)
+[![Demo: the load rises, scorers are added, one is killed, and no transaction is missing](docs/demo.jpg)](docs/demo.mp4)
 
-*Click for the demo video (73 seconds). It shows the load jump from 500 to 5,000 transactions per second, KEDA add scorers, one scorer get killed, and the final check that every transaction was stored once.*
+*Click for the demo video (73 seconds). It shows the load jump from 500 to 5,000 transactions per second, KEDA add scorers, one scorer get killed, and the final check: all 542,500 transactions sent have one row each in Postgres ([setup](benchmarks/results.md#demo-video)).*
 
 ## Results
 
@@ -29,7 +29,7 @@ You need Docker with at least 6 GB of memory, `make`, [uv](https://docs.astral.s
 make demo
 ```
 
-It creates a local cluster, deploys everything, sends 1,000 transactions, and checks that each one ends up as exactly one row in Postgres. `make dashboard` opens the dashboard, and `make undeploy` deletes the cluster.
+It creates a local cluster, deploys everything, sends 1,000 transactions, and checks that each one has one row in Postgres. `make dashboard` opens the dashboard, and `make undeploy` deletes the cluster.
 
 ## How it works
 

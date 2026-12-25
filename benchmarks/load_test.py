@@ -87,8 +87,9 @@ def finish(run: str, count: int, seconds: float) -> str:
         return bool(status.get("succeeded"))
 
     wait_until(ended, f"generator {run}", seconds + 60)
-    wait_until(lambda: int(sql(f"SELECT count(*) FROM scores WHERE run_id = '{run}'")) >= count,
-               f"rows of {run}", 180)
+    # On a new cluster, the writer makes the table when the first scores arrive.
+    wait_until(lambda: sql("SELECT to_regclass('scores')").strip() and
+               int(sql(f"SELECT count(*) FROM scores WHERE run_id = '{run}'")) >= count, f"rows of {run}", 180)
     return kube("logs", f"job/generator-{run}")
 
 

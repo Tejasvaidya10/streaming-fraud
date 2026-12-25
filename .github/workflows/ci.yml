@@ -47,7 +47,7 @@ jobs:
       - name: Every service starts
         run: docker run --rm streaming-fraud:ci python -c "import drift.__main__, generator.__main__, scorer.__main__, writer.__main__"
 
-  # The whole pipeline on a cluster, with the made-up sample: every event must end up as exactly one row.
+  # The whole pipeline on a cluster, with the made-up sample: every event must have one row in Postgres.
   cluster:
     if: github.event_name == 'push'
     needs: [tests, manifests, image]

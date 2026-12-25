@@ -81,7 +81,7 @@ load-test:     ## run the load tests (about 35 minutes) and draw the chart. Clea
 	uv run python -m benchmarks.load_test trace
 	uv run python -m benchmarks.report
 
-failure-test:  ## break each part under load, 3 times each, and check nothing is lost (about 25 minutes)
+failure-test:  ## break each part under load, 3 times each, and check nothing is lost (about 30 minutes)
 	uv run python -m benchmarks.failure_test
 
 drift-test:    ## check that the drift alert fires on changed amounts and not on normal traffic (about 12 minutes)

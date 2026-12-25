@@ -15,6 +15,7 @@ from confluent_kafka import Producer
 from events import AMOUNT, TOPIC, encode
 from generator.bad import break_event
 from generator.replay import pace, replay_events
+from service.loop import CONNECTION
 
 
 def main() -> int:
@@ -34,7 +35,7 @@ def main() -> int:
     bad_every = max(1, args.count // args.bad) if args.bad else 0
 
     # Idempotence keeps the order within a partition when the client retries.
-    producer = Producer({
+    producer = Producer(CONNECTION | {
         "bootstrap.servers": args.brokers,
         "enable.idempotence": True,
         "partitioner": "murmur2_random",

@@ -1,6 +1,6 @@
 """Break one thing under load, then check that every transaction was still scored and stored.
 
-    uv run python -m benchmarks.failure_test            # all five faults, 3 times each
+    uv run python -m benchmarks.failure_test            # all five faults and a run without one, 3 times each
     uv run python -m benchmarks.failure_test redis      # one fault, 3 times; the others keep their results
 
 Needs `make deploy MODEL=ieee-cis` first. Clears the scores, card histories and
@@ -49,6 +49,7 @@ FAULTS = {
     "redis": lambda: kill("redis"),
     "bad-events": lambda: None,  # mixed into the traffic by the generator
     "postgres": stop_postgres,
+    "nothing": lambda: None,  # what normal running looks like, to compare the others with
 }
 
 

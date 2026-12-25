@@ -48,7 +48,7 @@ Each scorer is limited to **0.2 CPU**, low on purpose so that one is not enough.
 
 - **Autoscaling reacts, it does not predict.** Those runs start with one scorer and get the full rate at once. Latency climbs until the new scorers are ready, which took about 25 seconds in the chart below.
 - **At 2x, only autoscaling ends up under the 50 ms target.** Four fixed scorers handle the jump far better, but stay above the target. With autoscaling, one of the three runs had not settled by its last 20 seconds.
-- **Nothing was lost.** Every run ended with exactly one row per event, 2.9 million in all.
+- **Nothing was lost in these runs.** Every one ended with one row per event, 2.9 million in all.
 - **This is the second round.** The first ran before the [failure tests](../docs/failure-tests.md) showed that the broker confirmed messages without saving them to disk. These numbers include the fix. Four fixed scorers at 2x were faster without it, with a median p95 of 52 ms.
 
 ![Scorers going from 1 to 8 and back to 1 as the rate goes from 500 to 5,000 and back to 500](scaling.png)
@@ -67,4 +67,16 @@ The alert fired within 45 seconds of amounts rising by 10%, 25% or 50%, and stay
 
 ## Failure tests
 
-No transaction was lost or stored twice when a scorer, the broker, Redis or Postgres failed under load. See [failure-tests.md](../docs/failure-tests.md).
+In the tested crashes, no transaction was lost or stored twice. See [failure-tests.md](../docs/failure-tests.md).
+
+## Demo video
+
+The [video](../docs/demo.mp4) shows one session on 24 December 2026, with the real transactions and model, 0.2 CPU per scorer, and scaling from 1 to 8 scorers. It sent 542,500 transactions in three parts:
+
+| Part | Transactions | Rows in Postgres |
+|---|---|---|
+| 500 per second for 35 s | 17,500 | 17,500 |
+| 5,000 per second for 90 s, with one scorer killed (SIGKILL) 25 s after all 8 were ready | 450,000 | 450,000 |
+| 500 per second for 150 s | 75,000 | 75,000 |
+
+The rows were counted with `writer.check`, as shown at the end of the video. This is separate from `make demo`, which sends 1,000 made-up transactions.

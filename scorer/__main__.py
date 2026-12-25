@@ -18,7 +18,7 @@ from features import RedisHistory
 from scorer.model import Model
 from scorer.scorer import Scorer
 from service.health import Health
-from service.loop import make_consumer, retry, run, stop_on_signals, wait_for_topic
+from service.loop import CONNECTION, make_consumer, retry, run, stop_on_signals, wait_for_topic
 
 log = logging.getLogger(__name__)
 
@@ -30,7 +30,7 @@ def main() -> None:
     model = Model(Path(os.environ.get("MODEL_DIR", "models/ieee-cis")))
     client = redis.Redis.from_url(os.environ.get("REDIS_URL", "redis://127.0.0.1:16379/0"),
                                   socket_timeout=2, socket_connect_timeout=2)
-    producer = Producer({"bootstrap.servers": brokers, "enable.idempotence": True})
+    producer = Producer(CONNECTION | {"bootstrap.servers": brokers, "enable.idempotence": True})
     # The health server starts after the model has loaded, so an answer means it has.
     health = Health({"redis": client.ping, "broker": lambda: producer.list_topics(TOPIC, timeout=2)})
     if port := os.environ.get("HEALTH_PORT"):

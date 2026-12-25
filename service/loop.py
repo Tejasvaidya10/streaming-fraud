@@ -17,6 +17,10 @@ log = logging.getLogger(__name__)
 _OUTAGE = {KafkaError._TRANSPORT, KafkaError._ALL_BROKERS_DOWN, KafkaError._TIMED_OUT, KafkaError._RESOLVE}
 
 
+# When the broker restarts, a new connection can get no answer at all. The client then waits this long
+# before it tries again. The default is 30 seconds, and nothing is read or committed in the meantime.
+CONNECTION = {"socket.connection.setup.timeout.ms": 3000}
+
 # Every batch costs a few round trips, whatever its size. Taking messages one by one as they arrive
 # keeps a scorer busy with overhead, so it hits its CPU limit at a fraction of the load it can handle.
 GATHER_SECONDS = 0.01
@@ -32,7 +36,7 @@ def stop_on_signals() -> threading.Event:
 
 def wait_for_topic(brokers: str, topic: str, stop: threading.Event, beat: Callable[[], None]) -> None:
     """Services may start before the broker is up or its topics exist."""
-    admin = AdminClient({"bootstrap.servers": brokers, "log_level": 0})
+    admin = AdminClient(CONNECTION | {"bootstrap.servers": brokers, "log_level": 0})
 
     def look() -> None:
         if topic not in admin.list_topics(timeout=5).topics:
@@ -42,7 +46,7 @@ def wait_for_topic(brokers: str, topic: str, stop: threading.Event, beat: Callab
 
 
 def make_consumer(brokers: str, group: str) -> Consumer:
-    return Consumer({
+    return Consumer(CONNECTION | {
         "bootstrap.servers": brokers,
         "group.id": group,
         "enable.auto.commit": False,

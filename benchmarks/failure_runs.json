@@ -204,78 +204,6 @@
   ]
  },
  {
-  "fault": "broker",
-  "repeat": 1,
-  "sent": 60000,
-  "stored": 60000,
-  "missing": 0,
-  "unexpected": 0,
-  "duplicate_rows": 0,
-  "scored_twice": 0,
-  "wrong_features": 0,
-  "bad_sent": 0,
-  "dead_letters": 0,
-  "scoring_recovery_s": 4,
-  "scoring_worst_ms": 3793,
-  "storing_recovery_s": 0,
-  "storing_worst_ms": 1879,
-  "restarts": {
-   "redpanda": 1
-  },
-  "generator": [
-   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 1000.0 per second",
-   "behind schedule: p50 0.16 ms, p99 0.35 ms, max 41.00 ms"
-  ]
- },
- {
-  "fault": "broker",
-  "repeat": 2,
-  "sent": 60000,
-  "stored": 60000,
-  "missing": 0,
-  "unexpected": 0,
-  "duplicate_rows": 0,
-  "scored_twice": 0,
-  "wrong_features": 0,
-  "bad_sent": 0,
-  "dead_letters": 0,
-  "scoring_recovery_s": 5,
-  "scoring_worst_ms": 4107,
-  "storing_recovery_s": 1,
-  "storing_worst_ms": 2333,
-  "restarts": {
-   "redpanda": 1
-  },
-  "generator": [
-   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 1000.0 per second",
-   "behind schedule: p50 0.08 ms, p99 0.74 ms, max 52.75 ms"
-  ]
- },
- {
-  "fault": "broker",
-  "repeat": 3,
-  "sent": 60000,
-  "stored": 60000,
-  "missing": 0,
-  "unexpected": 0,
-  "duplicate_rows": 0,
-  "scored_twice": 0,
-  "wrong_features": 0,
-  "bad_sent": 0,
-  "dead_letters": 0,
-  "scoring_recovery_s": 4,
-  "scoring_worst_ms": 3574,
-  "storing_recovery_s": 35,
-  "storing_worst_ms": 33866,
-  "restarts": {
-   "redpanda": 1
-  },
-  "generator": [
-   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 999.9 per second",
-   "behind schedule: p50 0.19 ms, p99 1.98 ms, max 124.71 ms"
-  ]
- },
- {
   "fault": "redis",
   "repeat": 1,
   "sent": 60000,
@@ -345,6 +273,144 @@
   "generator": [
    "sent 60000 and 0 bad, delivered 60000, failed 0, rate 1000.0 per second",
    "behind schedule: p50 0.08 ms, p99 0.53 ms, max 94.13 ms"
+  ]
+ },
+ {
+  "fault": "broker",
+  "repeat": 1,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 4,
+  "scoring_worst_ms": 3075,
+  "storing_recovery_s": 0,
+  "storing_worst_ms": 82,
+  "restarts": {
+   "redpanda": 1
+  },
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 999.8 per second",
+   "behind schedule: p50 0.15 ms, p99 1.61 ms, max 245.19 ms"
+  ]
+ },
+ {
+  "fault": "broker",
+  "repeat": 2,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 4,
+  "scoring_worst_ms": 3167,
+  "storing_recovery_s": 0,
+  "storing_worst_ms": 1601,
+  "restarts": {
+   "redpanda": 1
+  },
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 999.9 per second",
+   "behind schedule: p50 0.15 ms, p99 3.52 ms, max 96.30 ms"
+  ]
+ },
+ {
+  "fault": "broker",
+  "repeat": 3,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 5,
+  "scoring_worst_ms": 4601,
+  "storing_recovery_s": 40,
+  "storing_worst_ms": 660,
+  "restarts": {
+   "redpanda": 1
+  },
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 999.8 per second",
+   "behind schedule: p50 0.16 ms, p99 103.46 ms, max 308.42 ms"
+  ]
+ },
+ {
+  "fault": "nothing",
+  "repeat": 1,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 5,
+  "scoring_worst_ms": 328,
+  "storing_recovery_s": 0,
+  "storing_worst_ms": 167,
+  "restarts": {},
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 999.9 per second",
+   "behind schedule: p50 0.15 ms, p99 66.81 ms, max 322.19 ms"
+  ]
+ },
+ {
+  "fault": "nothing",
+  "repeat": 2,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 2,
+  "scoring_worst_ms": 229,
+  "storing_recovery_s": 0,
+  "storing_worst_ms": 89,
+  "restarts": {},
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 1000.0 per second",
+   "behind schedule: p50 0.15 ms, p99 2.41 ms, max 77.40 ms"
+  ]
+ },
+ {
+  "fault": "nothing",
+  "repeat": 3,
+  "sent": 60000,
+  "stored": 60000,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicate_rows": 0,
+  "scored_twice": 0,
+  "wrong_features": 0,
+  "bad_sent": 0,
+  "dead_letters": 0,
+  "scoring_recovery_s": 10,
+  "scoring_worst_ms": 474,
+  "storing_recovery_s": 0,
+  "storing_worst_ms": 59,
+  "restarts": {},
+  "generator": [
+   "sent 60000 and 0 bad, delivered 60000, failed 0, rate 999.6 per second",
+   "behind schedule: p50 0.13 ms, p99 5.04 ms, max 230.27 ms"
   ]
  }
 ]
