@@ -91,3 +91,7 @@ If you already have the file, use `make data RAW=path/to/train_transaction.csv`.
 - [Results](benchmarks/results.md)
 
 Builds on the data and drift work in [SentryNet](https://github.com/Tejasvaidya10/SentryNet).
+
+## License
+
+[MIT](LICENSE). It covers this code, not the IEEE-CIS dataset, which has its own terms on Kaggle.
